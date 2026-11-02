@@ -1,6 +1,6 @@
 # Windy visual redesign — Monochrome Signal
 
-Status: approved, not implemented.
+Status: shipped in 1.0.8. Superseded for 1.0.9 and later by [Paper Wind Dial](2026-11-02-windy-paper-wind-dial-design.md). Do not implement this document again.
 
 Goal: a full visual overhaul so Windy looks unrelated to upstream Mika. Product behavior stays as it is.
 
