@@ -40,11 +40,20 @@ class UpdateCheckerTest {
     @After
     fun stop() = server.shutdown()
 
-    private fun checker(current: String = "0.1.0", updatesEnabled: Boolean = true) = UpdateChecker(
+    private fun checker(
+        current: String = "0.1.0",
+        updatesEnabled: Boolean = true,
+        publicFeed: String = "",
+        versionCode: Int = 0,
+        deviceAbis: List<String> = emptyList(),
+    ) = UpdateChecker(
         tmp.root.resolve("update.json"), current,
         releaseApi = server.url("/api").toString(),
         now = { clock },
+        deviceAbis = deviceAbis,
         updatesEnabled = updatesEnabled,
+        publicFeed = publicFeed,
+        currentVersionCode = versionCode,
     )
 
     private fun release(tag: String) =
@@ -154,6 +163,52 @@ class UpdateCheckerTest {
         assertEquals(CheckStatus.Done, c.state.value.status)
         assertNull(c.state.value.update)
         assertTrue(hits.isEmpty())
+    }
+
+    /** GitHub 不可达(私有仓库 404)时改读公开清单;versionCode 更大也算有更新。 */
+    @Test
+    fun publicManifestUsedWhenGitHubFails() = runTest {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                hits += request.path.orEmpty()
+                return when (request.path) {
+                    "/api" -> MockResponse().setResponseCode(404)
+                    "/latest.json" -> MockResponse().setBody(
+                        """{"version":"1.0.8","versionCode":40,"notes":"修复","pageUrl":"https://github.com/yigeshiren971-dev/Windy/releases/tag/v1.0.8","assets":[{"name":"Windy-v1.0.8-arm64.apk","url":"https://github.com/yigeshiren971-dev/Windy/releases/download/v1.0.8/Windy-v1.0.8-arm64.apk","sha256":"abc"}]}""",
+                    )
+                    else -> MockResponse().setResponseCode(500)
+                }
+            }
+        }
+        val c = checker(
+            current = "1.0.7", publicFeed = server.url("/latest.json").toString(), versionCode = 35,
+            deviceAbis = listOf("arm64-v8a"),
+        )
+        assertTrue(c.autoCheck())
+        assertEquals("1.0.8", c.state.value.update?.version)
+        assertEquals(40, c.state.value.update?.versionCode)
+        assertEquals(
+            "https://github.com/yigeshiren971-dev/Windy/releases/download/v1.0.8/Windy-v1.0.8-arm64.apk",
+            c.state.value.update?.apkUrl,
+        )
+        assertEquals(listOf("/api", "/latest.json"), hits)
+    }
+
+    @Test
+    fun versionCodeAloneMakesAReleaseNewer() = runTest {
+        github = MockResponse().setBody(
+            """{"version":"1.0.7","versionCode":36,"pageUrl":"https://github.com/yigeshiren971-dev/Windy/releases/tag/v1.0.7","assets":[]}""",
+        )
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                hits += request.path.orEmpty()
+                return if (request.path == "/api") MockResponse().setResponseCode(404) else github
+            }
+        }
+        val c = checker(current = "1.0.7", publicFeed = server.url("/feed").toString(), versionCode = 35)
+        c.check(manual = true)
+        assertEquals(36, c.state.value.update?.versionCode)
+        assertTrue(c.state.value.hasUpdate)
     }
 
     @Test

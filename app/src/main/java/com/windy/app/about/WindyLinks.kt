@@ -5,11 +5,19 @@ import com.windy.app.i18n.tr
 import java.net.URLEncoder
 
 /**
- * Links for this Windy derivative.
- * Update checks stay off ([UPDATES_ENABLED]) so the app never queries upstream Mika releases.
+ * Links for this Windy build.
+ * Update checks use this repo only ([LATEST_RELEASE_API], then [PUBLIC_UPDATE_FEED]).
+ * They never query upstream Mika.
+ *
+ * The GitHub repo is private. Unauthenticated `api.github.com` and `raw.githubusercontent.com`
+ * both return 404, and release assets are not downloadable without a token. Do not put a
+ * personal access token in the APK: anyone can extract it, and the system downloader cannot
+ * send `Authorization`. The workable path is a public repo (these URLs start working) or a
+ * public copy of [PUBLIC_UPDATE_FEED] whose APK links are on that same host or under
+ * [RELEASES]/download/. Phones already running a build keep the feed URL that was compiled in.
  */
 object WindyLinks {
-    const val UPDATES_ENABLED = false
+    const val UPDATES_ENABLED = true
     const val REPO = "https://github.com/yigeshiren971-dev/Windy"
     const val REPO_LABEL = "github.com/yigeshiren971-dev/Windy"
     const val README = "$REPO#readme"
@@ -21,8 +29,15 @@ object WindyLinks {
     /** Left blank: this build does not link to the original author's X group. */
     const val X_GROUP = ""
 
-    /** This repo's releases API. Unused while [UPDATES_ENABLED] is false. */
+    /** This repo's releases API. No token is sent. */
     const val LATEST_RELEASE_API = "https://api.github.com/repos/yigeshiren971-dev/Windy/releases/latest"
+
+    /**
+     * Public JSON manifest (`updates/latest.json` on the default branch).
+     * Used when the releases API is missing, private, or rate-limited.
+     */
+    const val PUBLIC_UPDATE_FEED =
+        "https://raw.githubusercontent.com/yigeshiren971-dev/Windy/main/updates/latest.json"
 
     /** 反馈时预先填进问题模板的设备与版本信息。 */
     data class Device(

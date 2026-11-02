@@ -15,6 +15,18 @@ class WindyLinksTest {
     private val device = WindyLinks.Device("Google", "Pixel 8", "14", 34, "0.1.0", "65fcf92")
 
     @Test
+    fun updateFeedsPointAtThisRepo() {
+        assertTrue(WindyLinks.UPDATES_ENABLED)
+        assertEquals("https://api.github.com/repos/yigeshiren971-dev/Windy/releases/latest", WindyLinks.LATEST_RELEASE_API)
+        assertEquals(
+            "https://raw.githubusercontent.com/yigeshiren971-dev/Windy/main/updates/latest.json",
+            WindyLinks.PUBLIC_UPDATE_FEED,
+        )
+        assertFalse(WindyLinks.LATEST_RELEASE_API.contains("wangzan101"))
+        assertFalse(WindyLinks.PUBLIC_UPDATE_FEED.contains("wangzan101"))
+    }
+
+    @Test
     fun bodyHasThreePrefilledLines() {
         val lines = WindyLinks.issueBody(device).lines()
         assertEquals("- 机型：Google Pixel 8", lines[0])

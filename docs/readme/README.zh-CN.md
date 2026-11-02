@@ -146,7 +146,7 @@
 
 **能用自己电脑上跑的模型吗？** 可以，服务商选「自定义」，填局域网地址即可。
 
-**更新从哪来？** 只从本仓库的 [Releases](https://github.com/yigeshiren971-dev/Windy/releases) 发布；App 里「关于 › 检查更新」也能直接升级。
+**更新从哪来？** 只从本仓库的 [Releases](https://github.com/yigeshiren971-dev/Windy/releases) 发布；已安装的 App 打开时如果发现更新的版本，会弹出提示并直接升级。
 
 更多问答见[常见问题](../faq.md)。
 

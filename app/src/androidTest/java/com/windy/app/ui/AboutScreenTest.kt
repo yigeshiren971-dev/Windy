@@ -14,12 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
-import android.content.ClipboardManager
-import com.windy.app.about.CheckStatus
-import com.windy.app.about.WindyLinks
 import com.windy.app.about.ReleaseInfo
-import com.windy.app.about.UpdateState
 import com.windy.app.core.shell.BuiltinShellStatus
 import com.windy.app.settings.AccessibilityState
 import com.windy.app.settings.Prerequisites
@@ -42,27 +37,10 @@ class AboutScreenTest {
         "https://github.com/YOUR_ORG/Windy/releases/tag/v0.2.0", "https://github.com/x/mika-0.2.0.apk",
     )
 
-    private class Calls {
-        val urls = mutableListOf<String>()
-        var checks = 0
-        var licenses = 0
-    }
-
-    private val sampleDiagnostics = "Windy 诊断信息 / Windy diagnostics\n\n[App]\nversion: 0.1.0 (build abc1234)\n"
-
-    private fun about(update: UpdateState = UpdateState()): Calls {
-        val calls = Calls()
+    private fun about() {
         compose.setContent {
-            MikaTheme {
-                AboutScreen(
-                    versionName = "0.1.0", build = "abc1234", beta = true, update = update, issueUrl = "issue://prefilled",
-                    onCheck = { calls.checks++ }, onOpenUrl = { calls.urls += it },
-                    onOpenLicense = { calls.licenses++ }, onBack = {},
-                    diagnostics = { sampleDiagnostics },
-                )
-            }
+            MikaTheme { AboutScreen(versionName = "0.1.0", onBack = {}) }
         }
-        return calls
     }
 
     private fun scrollTo(text: String) {
@@ -71,89 +49,38 @@ class AboutScreenTest {
     }
 
     @Test
-    fun showsHeroRowsNoteAndFooter() {
+    fun showsVersionAndPrivacyWithoutRows() {
         about()
         compose.onNodeWithText("Windy").assertIsDisplayed()
-        compose.onNodeWithText(AboutCopy.TAGLINE).assertIsDisplayed()
+        compose.onNodeWithText("你手机上的私人助理").assertIsDisplayed()
         compose.onNodeWithText("版本 0.1.0").assertIsDisplayed()
-        compose.onNodeWithText("Beta").assertIsDisplayed()
-        compose.onNodeWithText("· 构建 abc1234").assertIsDisplayed()
-        for (t in listOf("检查更新", "更新记录", "联系作者", "反馈问题", "开源仓库", "使用说明与参与方式", AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
-            scrollTo(t)
-            compose.onNodeWithText(t).assertIsDisplayed()
+        compose.onNodeWithText(AboutCopy.DATA_NOTE).assertIsDisplayed()
+        compose.onAllNodesWithText("Beta").assertCountEquals(0)
+        compose.onAllNodesWithText("构建", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("替你把事办成", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("检查更新", substring = true).assertCountEquals(0)
+        for (t in listOf("更新记录", "联系作者", "反馈问题", "开源仓库", "使用说明与参与方式", AboutCopy.AUTHOR)) {
+            compose.onAllNodesWithText(t).assertCountEquals(0)
         }
-        // 许可证只在页脚,不再单独一行
-        compose.onAllNodesWithText("开源许可").assertCountEquals(0)
+        compose.onAllNodesWithTag("about-license").assertCountEquals(0)
     }
 
     @Test
-    fun externalRowsOpenLinks() {
-        val calls = about()
-        for (t in listOf("开源仓库", "使用说明与参与方式")) {
-            scrollTo(t)
-            compose.onNodeWithText(t).performClick()
+    fun updatePromptOffersInstallOnOpen() {
+        val calls = mutableListOf<String>()
+        compose.setContent {
+            MikaTheme {
+                AppUpdatePrompt(
+                    release = r020.copy(apkUrl = "https://github.com/yigeshiren971-dev/Windy/releases/download/v0.2.0/Windy-v0.2.0-arm64.apk"),
+                    currentVersion = "0.1.0",
+                    onOpenUrl = { calls += it },
+                )
+            }
         }
-        assertEquals(listOf(WindyLinks.REPO, WindyLinks.README), calls.urls)
-    }
-
-    @Test
-    fun footerOpensLicense() {
-        val calls = about()
-        compose.onNodeWithTag("about-license").performScrollTo().performClick()
-        assertEquals(1, calls.licenses)
-    }
-
-    @Test
-    fun feedbackSheetHasThreeOptions() {
-        val calls = about()
-        compose.onNodeWithText("反馈问题").performClick()
-        compose.awaitOne(AboutCopy.FEEDBACK_SHEET_SUB)
-        compose.onAllNodesWithTag("feedback-option").assertCountEquals(3)
-        compose.onNodeWithText("复制诊断信息").assertIsDisplayed()
-        compose.onNodeWithText(AboutCopy.FEEDBACK_GROUP).assertIsDisplayed()
-        compose.onNodeWithText(AboutCopy.FEEDBACK_GITHUB).performClick()
-        compose.waitForIdle()
-        assertEquals(listOf("issue://prefilled"), calls.urls)
-    }
-
-    /** 「复制诊断信息」先打开预览:整段文字看得见,点「复制」才进剪贴板。 */
-    @Test
-    fun feedbackDiagnosticsPreviewsThenCopies() {
-        about()
-        compose.onNodeWithText("反馈问题").performClick()
-        compose.awaitOne("复制诊断信息").performClick()
-        compose.awaitOne("不包含 API Key、聊天内容和屏幕内容")
-        compose.waitUntil(5_000) { compose.onAllNodesWithText(sampleDiagnostics).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("diagnostics-text").assertIsDisplayed()
-        compose.onNodeWithTag("diagnostics-share").assertExists()
-        compose.onNodeWithTag("diagnostics-copy").performClick()
-        compose.waitForIdle()
-        var clip: String? = null
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            val cm = InstrumentationRegistry.getInstrumentation().targetContext.getSystemService(ClipboardManager::class.java)
-            clip = cm.primaryClip?.getItemAt(0)?.text?.toString()
-        }
-        assertEquals(sampleDiagnostics, clip)
-    }
-
-    @Test
-    fun feedbackGroupOpensGroupSheet() {
-        about()
-        compose.onNodeWithText("反馈问题").performClick()
-        compose.awaitOne(AboutCopy.FEEDBACK_GROUP).performClick()
-        compose.awaitOne(AboutCopy.GROUP_SHEET_SUB).assertIsDisplayed()
-        compose.onAllNodesWithTag("wechat-qr").assertCountEquals(0)
-    }
-
-    /** Contact sheet has no author QR and no X group link. */
-    @Test
-    fun groupRowOpensGroupSheet() {
-        val calls = about()
-        compose.onNodeWithText("联系作者").performClick()
-        compose.awaitOne(AboutCopy.GROUP_SHEET_SUB).assertIsDisplayed()
-        compose.onAllNodesWithTag("wechat-qr").assertCountEquals(0)
-        compose.onAllNodesWithTag("group-join-x").assertCountEquals(0)
-        assertTrue(calls.urls.isEmpty())
+        compose.awaitOne("发现新版本 0.2.0")
+        compose.onNodeWithText("下载更新").assertIsDisplayed()
+        compose.onNodeWithText("以后再说").assertIsDisplayed()
+        assertTrue(calls.isEmpty())
     }
 
     @Test
@@ -164,48 +91,14 @@ class AboutScreenTest {
     }
 
     @Test
-    fun checkRowStartsCheckWhenNoUpdate() {
-        val calls = about(UpdateState(latest = r020.copy(version = "0.1.0")))
-        compose.onNodeWithText(AboutCopy.UP_TO_DATE).assertIsDisplayed()
-        compose.onNodeWithText("检查更新").performClick()
-        assertEquals(1, calls.checks)
-        compose.onAllNodesWithTag("update-dot", useUnmergedTree = true).assertCountEquals(0)
-    }
-
-    @Test
-    fun checkingShowsSpinner() {
-        about(UpdateState(status = CheckStatus.Checking))
-        compose.onNodeWithTag("update-spinner").assertExists()
-    }
-
-    @Test
-    fun offlineShowsReason() {
-        about(UpdateState(status = CheckStatus.Failed))
-        compose.onNodeWithText(AboutCopy.OFFLINE).assertIsDisplayed()
-    }
-
-    @Test
-    fun updateRowOpensUpdateSheet() {
-        val calls = about(UpdateState(latest = r020, update = r020, status = CheckStatus.Done))
-        compose.onNodeWithText("0.2.0 可更新").assertIsDisplayed()
-        compose.onNodeWithTag("update-dot", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("检查更新").performClick()
-        compose.awaitOne("发现新版本 0.2.0")
-        compose.onNodeWithText("当前 0.1.0 Beta · 2026-11-05 发布").assertExists()
-        compose.onNodeWithText("以后再说").assertExists()
-        compose.onNodeWithText("下载更新").assertExists()
-        compose.waitForIdle()
-        assertEquals(0, calls.checks)
-        assertTrue(calls.urls.isEmpty())
-    }
-
-    @Test
     fun updateWithoutApkStillOpensReleasePage() {
+        val calls = mutableListOf<String>()
         val r = r020.copy(apkUrl = null)
-        val calls = about(UpdateState(latest = r, update = r))
-        compose.onNodeWithText("检查更新").performClick()
+        compose.setContent {
+            MikaTheme { AppUpdatePrompt(release = r, currentVersion = "0.1.0", onOpenUrl = { calls += it }) }
+        }
         compose.awaitOne("从 GitHub 下载").performClick()
-        assertEquals(listOf(r.pageUrl), calls.urls)
+        assertEquals(listOf(r.pageUrl), calls)
     }
 
     @Test
@@ -255,17 +148,6 @@ class AboutScreenTest {
         }
         compose.onNodeWithText("重新下载").performClick()
         assertEquals(1, retries)
-    }
-
-    @Test
-    fun changelogSheetShowsLatestNotes() {
-        val calls = about(UpdateState(latest = r020))
-        compose.onNodeWithText("更新记录").performClick()
-        compose.awaitOne(AboutCopy.CHANGELOG_ALL)
-        compose.onNodeWithText("0.2.0 · 2026-11-05").assertExists()
-        compose.onNodeWithText(AboutCopy.CHANGELOG_ALL).performClick()
-        compose.waitForIdle()
-        assertEquals(listOf(WindyLinks.RELEASES), calls.urls)
     }
 
     /** 侧栏最底下一行两个:设置靠左、关于 Windy 靠右(红点在最右边);有新版时关于带红点。 */

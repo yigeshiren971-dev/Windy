@@ -70,13 +70,36 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
         }
     }
 
+    /** Set when the user tapped the prompt. A finished download then opens the system installer once. */
+    var continueInstall by remember { mutableStateOf(false) }
+
     fun install() = run {
+        continueInstall = false
         val intent = withContext(Dispatchers.IO) { updater.installIntent(release) }
         context.startActivity(intent)
     }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (context.packageManager.canRequestPackageInstalls()) install()
+        if (!context.packageManager.canRequestPackageInstalls()) {
+            continueInstall = false
+            return@rememberLauncherForActivityResult
+        }
+        if (!continueInstall) return@rememberLauncherForActivityResult
+        scope.launch {
+            val phase = withContext(Dispatchers.IO) { updater.state(release).phase }
+            if (phase == DownloadPhase.Ready) install()
+            else run { withContext(Dispatchers.IO) { updater.download(release) } }
+        }
+    }
+
+    fun beginUpdate() {
+        continueInstall = true
+        if (!context.packageManager.canRequestPackageInstalls()) {
+            permission.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
+            return
+        }
+        if (state.phase == DownloadPhase.Ready) install()
+        else run { withContext(Dispatchers.IO) { updater.download(release) } }
     }
 
     LaunchedEffect(release.apkUrl, refresh) {
@@ -93,15 +116,14 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
         }
     }
 
+    LaunchedEffect(state.phase, continueInstall) {
+        if (continueInstall && state.phase == DownloadPhase.Ready && !busy) install()
+    }
+
     UpdateDownloadActions(state, busy, error,
-        onDownload = { run { withContext(Dispatchers.IO) { updater.download(release) } } },
+        onDownload = { beginUpdate() },
         onCancel = { run { withContext(Dispatchers.IO) { updater.cancel() } } },
-        onInstall = {
-            if (context.packageManager.canRequestPackageInstalls()) install()
-            else run {
-                permission.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
-            }
-        },
+        onInstall = { beginUpdate() },
     )
 }
 

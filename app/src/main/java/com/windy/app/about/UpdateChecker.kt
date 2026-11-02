@@ -51,9 +51,10 @@ object UpdateSchedule {
 }
 
 /**
- * 检查更新,没有自己的服务器:只问 GitHub 发布页接口;连不上、限流、读不懂都算这次没查到。
+ * 检查更新,没有自己的服务器:先问本仓库的 GitHub 发布页,失败再读 [WindyLinks.PUBLIC_UPDATE_FEED]。
+ * 不访问上游 Mika。连不上、限流、读不懂都算这次没查到。
  * 查到的版本和上次自动检查的时间存在 [file],App 重开后红点还在;装了新版后当前版本不再落后,红点自然消失。
- * 这里只检查版本；用户主动下载、安装由 [ApkUpdater] 处理。
+ * 这里只检查版本；用户点更新提示后的下载、安装由 [ApkUpdater] 处理。
  */
 class UpdateChecker(
     private val file: File,
@@ -64,8 +65,11 @@ class UpdateChecker(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     /** 本机支持的 ABI(Build.SUPPORTED_ABIS),用来挑发布里合适的 APK;为空时取全架构包。 */
     private val deviceAbis: List<String> = emptyList(),
-    /** False in this derivative: no automatic or manual request to a release server. */
     private val updatesEnabled: Boolean = WindyLinks.UPDATES_ENABLED,
+    /** Public JSON used when the GitHub API is private, rate-limited, or down. Empty skips it. */
+    private val publicFeed: String = WindyLinks.PUBLIC_UPDATE_FEED,
+    /** Installed versionCode. Zero skips the numeric comparison and uses [currentVersion] only. */
+    private val currentVersionCode: Int = 0,
 ) {
     private val _state = MutableStateFlow(UpdateState())
     val state: StateFlow<UpdateState> = _state.asStateFlow()
@@ -124,17 +128,29 @@ class UpdateChecker(
         }
     }
 
-    /** GitHub 上最新的发布;没查到为空。 */
+    /** Newest release from GitHub or the public manifest. Empty when neither can be read. */
     internal fun fetchLatest(): ReleaseInfo? {
-        if (!updatesEnabled || releaseApi.isBlank()) return null
-        return runCatching { Releases.fromGitHub(get(releaseApi), deviceAbis) }.getOrNull()
+        if (!updatesEnabled) return null
+        val fromGitHub = releaseApi.takeIf { it.isNotBlank() }?.let { url ->
+            runCatching { Releases.fromGitHub(get(url, githubApi = true), deviceAbis) }.getOrNull()
+        }
+        val fromFeed = publicFeed.takeIf { it.isNotBlank() }?.let { url ->
+            runCatching { Releases.fromManifest(get(url, githubApi = false), deviceAbis) }.getOrNull()
+        }
+        return Releases.prefer(fromGitHub, fromFeed)
     }
 
-    private fun get(url: String): String {
+    private fun get(url: String, githubApi: Boolean): String {
         val req = Request.Builder().url(url)
             .header("User-Agent", "Windy/$currentVersion")
-            .header("Accept", "application/vnd.github+json")
-            .header("X-GitHub-Api-Version", "2022-11-28")
+            .apply {
+                if (githubApi) {
+                    header("Accept", "application/vnd.github+json")
+                    header("X-GitHub-Api-Version", "2022-11-28")
+                } else {
+                    header("Accept", "application/json")
+                }
+            }
             .build()
         client.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
@@ -143,7 +159,7 @@ class UpdateChecker(
     }
 
     private fun UpdateState.withLatest(r: ReleaseInfo?): UpdateState =
-        copy(latest = r, update = r?.takeIf { AppVersion.isNewer(it.version, currentVersion) })
+        copy(latest = r, update = r?.takeIf { it.isNewerThan(currentVersion, currentVersionCode) })
 
     private fun loadLocked() {
         if (loaded) return

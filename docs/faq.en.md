@@ -16,7 +16,7 @@ Windy operates apps on a separate background screen. Phone control is available 
 Run Settings › Recovery & repair › Compatibility self-check. It takes about a minute, and you can send the result to us with one tap as a [device report](https://github.com/yigeshiren971-dev/Windy/issues/new?template=device-report.yml).
 
 **Where do APK updates come from?**
-Only from this repository's [GitHub Releases](https://github.com/yigeshiren971-dev/Windy/releases). Each release's notes list what changed. In the app, About › Check for updates can also download and install it directly.
+Only from this repository's [GitHub Releases](https://github.com/yigeshiren971-dev/Windy/releases). Each release's notes list what changed. When an installed app opens and a newer version is published, it shows a prompt; tapping it downloads the APK and hands it to the system installer.
 
 ## Phone control
 

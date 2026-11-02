@@ -213,7 +213,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     /** 检查更新:查到的新版本跟进程走,侧栏、设置首页、关于页的红点看同一份。 */
     val updates: com.windy.app.about.UpdateChecker by lazy {
         com.windy.app.about.UpdateChecker(java.io.File(filesDir, "update-v1.json"), BuildConfig.VERSION_NAME,
-            deviceAbis = android.os.Build.SUPPORTED_ABIS.toList())
+            deviceAbis = android.os.Build.SUPPORTED_ABIS.toList(),
+            currentVersionCode = BuildConfig.VERSION_CODE)
     }
 
     /** 浮在别的 App 上的悬浮胶囊。 */

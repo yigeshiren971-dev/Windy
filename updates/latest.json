@@ -1,0 +1,17 @@
+{
+  "version": "1.0.7",
+  "versionCode": 35,
+  "name": "Windy 1.0.7",
+  "notes": "",
+  "pageUrl": "https://github.com/yigeshiren971-dev/Windy/releases/tag/v1.0.7",
+  "assets": [
+    {
+      "name": "Windy-v1.0.7-arm64.apk",
+      "url": "https://github.com/yigeshiren971-dev/Windy/releases/download/v1.0.7/Windy-v1.0.7-arm64.apk"
+    },
+    {
+      "name": "Windy-v1.0.7.apk",
+      "url": "https://github.com/yigeshiren971-dev/Windy/releases/download/v1.0.7/Windy-v1.0.7.apk"
+    }
+  ]
+}
