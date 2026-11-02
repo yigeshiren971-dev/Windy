@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.windy.app.about.Diagnostics
 import com.windy.app.ui.components.ButtonKind
 import com.windy.app.ui.components.MikaButton
+import com.windy.app.ui.theme.MikaShapes
 import com.windy.app.ui.theme.MikaTheme
 import com.windy.app.ui.theme.MikaType
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +54,7 @@ fun DiagnosticsSheet(load: () -> String, onDismiss: () -> Unit) {
             runCatching(load).getOrElse { Diagnostics.sanitize("${Diagnostics.HEADER}\n(failed to collect: ${it.javaClass.simpleName})\n") }
         }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.surface, shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.surface, shape = MikaShapes.Sheet) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp).testTag("diagnostics-sheet")) {
             Text(AboutCopy.DIAGNOSTICS_TITLE, style = MikaType.Title, color = c.ink)
             Text(AboutCopy.DIAGNOSTICS_NOTE, Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink3)

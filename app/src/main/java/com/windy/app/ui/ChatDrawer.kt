@@ -458,7 +458,7 @@ internal fun DeleteConversationDialog(title: String, impact: DeleteImpact, onCon
 internal const val MENU_IN_MS = 200
 internal const val MENU_OUT_MS = 140
 private val DrawerWidth = 304.dp
-private val DrawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+private val DrawerShape = RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp)
 internal val NavShape = RoundedCornerShape(12.dp)
 private val SectionText = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium)
 private val ConversationTitle = TextStyle(fontSize = 14.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)

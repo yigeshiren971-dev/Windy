@@ -41,6 +41,7 @@ import com.windy.app.ui.components.MikaButton
 import com.windy.app.ui.components.RowChevron
 import com.windy.app.ui.components.RowValue
 import com.windy.app.ui.components.ValueTone
+import com.windy.app.ui.theme.MikaShapes
 import com.windy.app.ui.theme.MikaTheme
 import com.windy.app.ui.theme.MikaType
 
@@ -126,7 +127,7 @@ internal fun SignInSheet(ui: ModelSetupUi, kind: SignInKind, actions: SignInShee
         onDismissRequest = actions.dismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = c.surface,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        shape = MikaShapes.Sheet,
     ) {
         SignInSheetBody(ui, kind, actions)
     }

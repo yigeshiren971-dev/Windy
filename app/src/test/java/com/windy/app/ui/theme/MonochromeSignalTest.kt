@@ -182,6 +182,32 @@ class MonochromeSignalTest {
     }
 
     @Test
+    fun sheetsUseTwelveDpAndWelcomeHasNoBitmapShadow() {
+        val welcome = File("src/main/java/com/windy/app/ui/WelcomeScreen.kt").readText()
+        assert(welcome.contains("AirflowMark(48.dp)"))
+        assertFalse(welcome.contains("shadow("))
+        assertFalse(welcome.contains("FontWeight.SemiBold"))
+        val sheets = listOf(
+            "src/main/java/com/windy/app/ui/components/ActionSheet.kt",
+            "src/main/java/com/windy/app/ui/AboutScreen.kt",
+            "src/main/java/com/windy/app/ui/VoiceHold.kt",
+            "src/main/java/com/windy/app/ui/AccountSignIn.kt",
+            "src/main/java/com/windy/app/ui/BrowserPageAsk.kt",
+            "src/main/java/com/windy/app/ui/BrowserPageParts.kt",
+            "src/main/java/com/windy/app/ui/DiagnosticsSheet.kt",
+            "src/main/java/com/windy/app/ui/ModelsScreen.kt",
+        ).joinToString("\n") { File(it).readText() }
+        assertFalse(sheets.contains("topStart = 20.dp"))
+        assertFalse(sheets.contains("topStart = 22.dp"))
+        assertFalse(sheets.contains("topStart = 28.dp"))
+        assert(sheets.contains("MikaShapes.Sheet"))
+        assertFalse(File("src/main/java/com/windy/app/ui/BrowserPageAsk.kt").readText().contains("0xFF111111"))
+        val settings = File("src/main/java/com/windy/app/ui/SettingsScreen.kt").readText()
+        assertFalse(settings.contains("Color(0x"))
+        assert(settings.contains("GroupCard"))
+    }
+
+    @Test
     fun themeSourceKeepsNoMikaBlue() {
         val colors = File("src/main/java/com/windy/app/ui/theme/Colors.kt").readText()
         assertFalse(colors.contains("0A7CFF"))

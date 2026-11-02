@@ -93,6 +93,7 @@ import com.windy.app.ui.components.GlassBlurSupported
 import com.windy.app.ui.components.MikaButton
 import com.windy.app.ui.components.floatShadow
 import com.windy.app.ui.theme.MikaIcons
+import com.windy.app.ui.theme.MikaShapes
 import com.windy.app.ui.theme.MikaTheme
 import com.windy.app.ui.theme.MikaType
 import com.windy.app.voice.HoldToTalk
@@ -623,7 +624,7 @@ internal fun VoiceSheetHost(vh: VoiceHold, onPickSpeech: () -> Unit) {
         onDismissRequest = { vh.sheet = null },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = c.surface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = MikaShapes.Sheet,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 18.dp).testTag("voice-sheet")) {
             Text(title, style = MikaType.Title, color = c.ink)

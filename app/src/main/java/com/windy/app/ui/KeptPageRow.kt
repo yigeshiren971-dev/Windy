@@ -85,7 +85,7 @@ fun KeptLine(page: KeptPage, onClose: () -> Unit) {
     ) {
         Icon(MikaIcons.Globe, null, Modifier.size(18.dp), tint = c.ok)
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.kept_row_title), style = MikaType.Label.copy(fontWeight = FontWeight.SemiBold), color = c.ok)
+            Text(stringResource(R.string.kept_row_title), style = MikaType.Label.copy(fontWeight = FontWeight.Medium), color = c.ok)
             Text(
                 stringResource(R.string.kept_row_detail, page.host, KeptPageCopy.closesIn(page.closesAt - now)),
                 style = MikaType.Hint, color = c.ok, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -95,7 +95,7 @@ fun KeptLine(page: KeptPage, onClose: () -> Unit) {
             Modifier.testTag("kept-close").clip(RoundedCornerShape(8.dp)).background(c.surface)
                 .clickable(role = Role.Button, onClick = onClose).padding(horizontal = 10.dp, vertical = 5.dp),
         ) {
-            Text(stringResource(R.string.kept_row_close), style = MikaType.Label.copy(fontWeight = FontWeight.SemiBold), color = c.bad)
+            Text(stringResource(R.string.kept_row_close), style = MikaType.Label.copy(fontWeight = FontWeight.Medium), color = c.bad)
         }
     }
 }
