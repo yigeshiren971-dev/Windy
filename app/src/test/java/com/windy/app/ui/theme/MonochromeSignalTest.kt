@@ -208,6 +208,22 @@ class MonochromeSignalTest {
     }
 
     @Test
+    fun splashWindowIsBlackAndReducedMotionSkipsTheOverlay() {
+        val day = File("src/main/res/values/themes.xml").readText()
+        val night = File("src/main/res/values-night/themes.xml").readText()
+        assert(day.contains("<color name=\"mika_bg\">#000000</color>"))
+        assert(night.contains("<color name=\"mika_bg\">#000000</color>"))
+        val main = File("src/main/java/com/windy/app/ui/MainActivity.kt").readText()
+        assert(main.contains("private const val SPLASH_IN_MS = 400"))
+        assert(main.contains("private const val SPLASH_HOLD_MS = 200"))
+        assert(main.contains("private const val SPLASH_OUT_MS = 240"))
+        assert(main.contains("AirflowMark(48.dp, tint = DarkColors.mark)"))
+        assert(main.contains("if (reduceMotion) return@LaunchSplash content()"))
+        assert(main.contains("LaunchSplash(reduceMotion = reduce)"))
+        assertFalse(main.contains("class SplashActivity"))
+    }
+
+    @Test
     fun themeSourceKeepsNoMikaBlue() {
         val colors = File("src/main/java/com/windy/app/ui/theme/Colors.kt").readText()
         assertFalse(colors.contains("0A7CFF"))

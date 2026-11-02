@@ -1,8 +1,21 @@
 package com.windy.app.ui
 
 import com.windy.app.i18n.AppLanguage
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import com.windy.app.ui.components.AirflowMark
+import com.windy.app.ui.theme.DarkColors
+import kotlinx.coroutines.delay
 import com.windy.app.ui.components.KeyboardDismissArea
 import android.Manifest
 import android.content.ActivityNotFoundException
@@ -84,10 +97,12 @@ class MainActivity : ComponentActivity() {
             // 外观按设置来,改了当场换;系统栏图标的深浅跟着界面
             val dark = appearanceDark()
             LaunchedEffect(dark) { systemBarsFor(dark) }
-            MikaTheme(dark = dark, reduceMotion = animationsOff(this)) {
-                // 在输入框外面点一下或拖动就收起键盘,全 App 统一
-                KeyboardDismissArea(Modifier.fillMaxSize()) {
-                    MikaRoot(store, monitor, ::perform, requestedConversation) { requestedConversation = null }
+            val reduce = animationsOff(this)
+            MikaTheme(dark = dark, reduceMotion = reduce) {
+                LaunchSplash(reduceMotion = reduce) {
+                    KeyboardDismissArea(Modifier.fillMaxSize()) {
+                        MikaRoot(store, monitor, ::perform, requestedConversation) { requestedConversation = null }
+                    }
                 }
             }
         }
@@ -181,7 +196,39 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val EXTRA_OPEN_CONVERSATION = "open_conversation"
         private const val TAG = "MikaMain"
+        private const val SPLASH_IN_MS = 400
+        private const val SPLASH_HOLD_MS = 200
+        private const val SPLASH_OUT_MS = 240
     }
+
+@Composable
+private fun LaunchSplash(reduceMotion: Boolean, content: @Composable () -> Unit) {
+    if (reduceMotion) return@LaunchSplash content()
+    var cover by remember { mutableStateOf(true) }
+    var markAlpha by remember { mutableFloatStateOf(0f) }
+    var coverAlpha by remember { mutableFloatStateOf(1f) }
+    LaunchedEffect(Unit) {
+        val inSpec = tween<Float>(SPLASH_IN_MS, easing = LinearEasing)
+        val outSpec = tween<Float>(SPLASH_OUT_MS, easing = LinearEasing)
+        animate(0f, 1f, animationSpec = inSpec) { v, _ -> markAlpha = v }
+        delay(SPLASH_HOLD_MS.toLong())
+        animate(1f, 0f, animationSpec = outSpec) { v, _ -> coverAlpha = v }
+        cover = false
+    }
+    Box(Modifier.fillMaxSize()) {
+        content()
+        if (cover) {
+            Box(
+                Modifier.fillMaxSize().graphicsLayer { alpha = coverAlpha }.background(Color.Black),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.graphicsLayer { alpha = markAlpha }) {
+                    AirflowMark(48.dp, tint = DarkColors.mark)
+                }
+            }
+        }
+    }
+}
 }
 
 /** 用系统浏览器打开外部链接(GitHub、X 等);没有浏览器时提示一句。 */
