@@ -4,7 +4,7 @@ Status: approved, not implemented.
 
 Goal: a full visual overhaul so Windy looks unrelated to upstream Mika. Product behavior stays as it is.
 
-Success: placed next to Mika, the two apps share no logo, illustration, or chrome identity. Color, type, components, and layout chrome all change. Features, navigation, copy, and logic do not.
+Success: placed next to Mika, the two apps share no logo, illustration, or chrome identity. Color, type, components, and layout chrome all change. Features, navigation, copy, and logic stay as they are, except the About screen content locked below. That content is the shipped Windy 1.0.7 About screen. The strings still in this tree (`about_tagline`, `about_data_note`, and the update / feedback / license rows) are the pre-1.0.7 text and are not what the screen shows.
 
 ## Decisions locked with this spec
 
@@ -129,7 +129,29 @@ Settings (`SettingsScreen.kt` and the shared rows): groups are lists on the page
 
 Buttons (`MikaButton`): 12dp corners, no shadow, no gradient. The primary action is a solid fill of primary text with the page color as the label. Secondary and tonal actions are a 1dp divider border and a primary-text label. Text actions are a primary-text label with no fill. Heights stay at the current tap sizes.
 
-About (`AboutScreen.kt`): the hero is centered. It shows the mark inside the same near-black rounded square as the app icon (72dp, 22% corner), then `WINDY`, then the existing version line (version, beta tag, build). The beta tag is a hairline chip with secondary text. Do not add a tagline. The privacy paragraph stays the existing `about_data_note` string in every locale, verbatim, including the sentence that this build does not check the original Mika project for updates. Restyle its container: secondary text, 16dp inset, no green ground, no shield icon. Check-for-updates, changelog, feedback, external links, and the license line stay and follow the hairline list. The license link is primary text.
+About (`AboutScreen.kt`) is one centered column: mark, wordmark, tagline, version, privacy. Chrome follows this spec: the mark sits in the same near-black rounded square as the app icon (72dp, 22% corner), then the `WINDY` wordmark. The tagline is secondary text, centered, Regular. The version line is tertiary text, centered. The privacy paragraph is secondary text with a 16dp inset, on the page background, with no shield icon and no colored ground.
+
+The screen’s content is exactly this, in every locale:
+
+1. Tagline, with the “get things done” clause removed. Simplified Chinese is `你手机上的私人助理`.
+2. One version line, the existing `about_version` pattern with `versionName` only. Simplified Chinese reads `版本 1.0.7` when that is the version name. There is no Beta chip and no build-hash line.
+3. The privacy paragraph, ending at the sentence that Windy does not collect the user’s data. Simplified Chinese is `你发给 Windy 的话、屏幕内容和截图，只发给你自己设置的模型服务商。Windy 没有自己的服务器，不收集你的数据。`
+
+Locale text:
+
+| Locale | Tagline | Privacy paragraph |
+| --- | --- | --- |
+| zh | 你手机上的私人助理 | 你发给 Windy 的话、屏幕内容和截图，只发给你自己设置的模型服务商。Windy 没有自己的服务器，不收集你的数据。 |
+| zh-Hant | 你手機上的私人助理 | 你發給 Windy 的話、螢幕內容和截圖，只發給你自己設定的模型服務商。Windy 沒有自己的伺服器，不收集你的資料。 |
+| default (en) | Your personal assistant on your phone | What you send Windy — messages, screen content and screenshots — goes only to the model provider you set up. Windy has no servers of its own and collects none of your data. |
+| es | Tu asistente personal en el teléfono | Lo que envías a Windy (mensajes, contenido de la pantalla y capturas) va solo al proveedor de modelos que configuraste. Windy no tiene servidores propios y no recoge tus datos. |
+| pt | Seu assistente pessoal no celular | O que você envia ao Windy — mensagens, conteúdo da tela e capturas — vai apenas para o provedor de modelo que você configurou. O Windy não tem servidores próprios e não coleta seus dados. |
+| ru | Ваш личный помощник в телефоне | Всё, что вы отправляете Windy (сообщения, содержимое экрана и снимки), уходит только настроенному провайдеру модели. У Windy нет своих серверов, и она не собирает ваши данные. |
+| ko | 내 휴대전화 속 개인 비서 | Windy에 보내는 내용(메시지, 화면 내용, 스크린샷)은 직접 설정한 모델 제공업체에게만 전달돼요. Windy는 자체 서버가 없고 데이터를 수집하지 않아요. |
+| in | Asisten pribadi di ponsel Anda | Apa yang Anda kirim ke Windy — pesan, isi layar, dan tangkapan layar — hanya dikirim ke penyedia model yang Anda atur. Windy tidak punya server sendiri dan tidak mengumpulkan data Anda. |
+| ja | スマホの中のあなた専用アシスタント | Windy に送った内容（メッセージ、画面の内容、スクリーンショット）は、設定したモデルプロバイダーにだけ送信されます。Windy 専用のサーバーはなく、データも収集しません。 |
+
+The About screen has no list rows and no footer links. These are absent: 检查更新, 更新记录, 联系作者, 反馈问题, 关注作者, 开源仓库, 使用说明, the license link, and the author line. Their sheets are not opened from this screen. The privacy paragraph has no Mika update-disclaimer sentence in any locale. The settings entry and the drawer still open this screen.
 
 Splash: the window background in both `themes.xml` files is `#000000` before the first Compose frame. `MainActivity` then paints a full-screen black layer with the mark centered at 48dp. The mark fades from 0 to 1 opacity in 400ms, holds 200ms, and the black layer fades out in 240ms onto whatever `MikaRoot` already shows (welcome on first run, chat otherwise). No new activity, no new route, and the launch intent is unchanged. When animator duration scale is 0, skip the overlay and show the destination immediately, matching `MikaMotion`.
 
@@ -152,7 +174,7 @@ In scope: color, type, shape, icon art, and layout chrome across chat, capsule, 
 
 Out of scope:
 
-- Feature changes, navigation changes, and copy changes. `about_data_note` is not edited.
+- Feature changes, navigation changes, and copy changes outside the About screen. About content is in scope and is the 1.0.7 text in the About section: shortened tagline, version name only, privacy paragraph through the “does not collect your data” sentence, and no update, feedback, repository, guide, license, or author rows.
 - Renaming `Mika*` symbols, packages, or resource ids.
 - Repo marketing images under `docs/media/`.
 - An APK or a build in order to accept this document.
@@ -163,7 +185,7 @@ Out of scope:
 - The airflow mark is the only logo in the launcher, notification icon, chat bar, capsule, About, welcome, and splash. The two path strings above match the vector.
 - User bubbles are 12dp outline bubbles. Assistant replies are 12dp gray panels. The composer is a full-width thin border with a line-icon send.
 - The capsule is a silver ring on a flat field. Settings groups are hairline lists.
-- About shows the centered mark, `WINDY`, and the version, and the privacy paragraph is byte-for-byte the current string in each locale.
+- About shows the centered mark, `WINDY`, the locked tagline, `版本` / version name only, and the locked privacy paragraph. It shows no Beta chip, build hash, update row, changelog row, contact row, feedback row, follow row, repository row, guide row, license link, or author line. No privacy string contains a Mika update disclaimer.
 - Cold start is black, the mark fades in, then the existing destination appears. Reduced motion skips the fade.
 - Side by side with Mika: no shared logo, illustration, blue chrome, tailed blue user bubble, glass capsule, or chunky card stack.
-- Sending, settings, theme switch, capsule actions, and About links behave as they do today.
+- Sending, settings, the theme switch, and capsule actions behave as they do today. Opening About still opens About, and that screen shows the locked 1.0.7 content.
