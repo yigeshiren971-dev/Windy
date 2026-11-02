@@ -164,6 +164,24 @@ class MonochromeSignalTest {
     }
 
     @Test
+    fun capsuleUsesDarkIdentityAndNoShadow() {
+        val body = File("src/main/java/com/windy/app/capsule/CapsuleContent.kt").readText()
+        val voice = File("src/main/java/com/windy/app/capsule/CapsuleVoice.kt").readText()
+        val card = File("src/main/java/com/windy/app/capsule/CapsuleCardContent.kt").readText()
+        assert(body.contains("CapsuleChrome.fill"))
+        assert(body.contains("CapsuleChrome.ring"))
+        assert(body.contains("CapsuleChrome.holdRing"))
+        assert(body.contains("CapsuleChrome.needs"))
+        assert(body.contains("AirflowMark(LogoSize, tint = CapsuleChrome.mark)"))
+        assertFalse(body.contains("shadowElevation"))
+        assertFalse(body.contains("shadow("))
+        assertFalse(body.contains("c.accent"))
+        assertFalse(voice.contains("c.accent"))
+        assertFalse(card.contains("MikaLogo("))
+        assertFalse(card.contains("Brush."))
+    }
+
+    @Test
     fun themeSourceKeepsNoMikaBlue() {
         val colors = File("src/main/java/com/windy/app/ui/theme/Colors.kt").readText()
         assertFalse(colors.contains("0A7CFF"))

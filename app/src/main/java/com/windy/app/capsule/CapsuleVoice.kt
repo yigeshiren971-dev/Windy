@@ -62,6 +62,7 @@ import com.windy.app.ui.ChatCopy
 import com.windy.app.ui.Spinner
 import com.windy.app.ui.VoiceCopy
 import com.windy.app.ui.VoiceWave
+import com.windy.app.ui.theme.CapsuleChrome
 import com.windy.app.ui.theme.MikaIcons
 import com.windy.app.ui.theme.MikaTheme
 import com.windy.app.voice.HoldToTalk
@@ -361,9 +362,9 @@ private fun Target(icon: ImageVector, label: String, hot: Boolean, bad: Boolean,
     val c = MikaTheme.colors
     val scale by animateFloatAsState(if (hot) 1.18f else 1f, if (MikaTheme.reduceMotion) snap() else tween(150), label = "target")
     val fill = when {
-        !hot -> c.surface.copy(alpha = 0.95f)
-        bad -> c.bad
-        else -> c.accent
+        !hot -> CapsuleChrome.fill
+        bad -> CapsuleChrome.bad
+        else -> CapsuleChrome.holdRing
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
@@ -375,7 +376,7 @@ private fun Target(icon: ImageVector, label: String, hot: Boolean, bad: Boolean,
                 .testTag(if (bad) "capsule-voice-cancel" else "capsule-voice-edit"),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, Modifier.size(24.dp), tint = if (hot) c.onAccent else c.ink)
+            Icon(icon, null, Modifier.size(24.dp), tint = if (hot) CapsuleChrome.fill else CapsuleChrome.label)
         }
         Text(label, style = TargetText, color = Color.White, maxLines = 1)
     }
@@ -393,26 +394,26 @@ private fun Panel(talk: CapsuleTalk, state: HoldToTalk.State, below: Boolean) {
     Column(
         Modifier.padding(horizontal = 14.dp).widthIn(max = 520.dp).fillMaxWidth()
             .glass(c, PanelShape, need = false)
-            .then(if (cancel) Modifier.border(1.5.dp, c.bad, PanelShape) else Modifier)
+            .then(if (cancel) Modifier.border(1.5.dp, CapsuleChrome.bad, PanelShape) else Modifier)
             .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)
             .testTag("capsule-voice-panel"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val dot = when {
-                cancel -> c.bad
-                edit || converting -> c.ink2
-                else -> c.accent
+                cancel -> CapsuleChrome.bad
+                edit || converting -> CapsuleChrome.secondary
+                else -> CapsuleChrome.ring
             }
             Box(Modifier.size(8.dp).drawBehind { drawCircle(dot) })
-            Text(talk.title, Modifier.weight(1f, fill = false), style = HeadText, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(talk.title, Modifier.weight(1f, fill = false), style = HeadText, color = CapsuleChrome.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (talk.engine.isNotEmpty()) {
                 Text(
-                    talk.engine, Modifier.background(c.fill, RoundedCornerShape(7.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
-                    style = ChipText, color = c.ink2, maxLines = 1,
+                    talk.engine, Modifier.background(CapsuleChrome.ring.copy(alpha = 0.16f), RoundedCornerShape(7.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
+                    style = ChipText, color = CapsuleChrome.secondary, maxLines = 1,
                 )
             }
             Spacer(Modifier.weight(1f))
-            listening?.let { Text(ChatCopy.clock(it.elapsedMs), style = TimeText, color = c.ink3) }
+            listening?.let { Text(ChatCopy.clock(it.elapsedMs), style = TimeText, color = CapsuleChrome.secondary) }
         }
         val heard = listening?.let { it.stable + it.tail }.orEmpty()
         val words = buildAnnotatedString {
@@ -422,10 +423,10 @@ private fun Panel(talk: CapsuleTalk, state: HoldToTalk.State, below: Boolean) {
                     listening?.live == true -> stringResource(R.string.voice_say_now)
                     else -> stringResource(R.string.voice_recording)
                 }
-                withStyle(SpanStyle(color = c.ink3)) { append(ghost) }
+                withStyle(SpanStyle(color = CapsuleChrome.secondary)) { append(ghost) }
             } else {
-                withStyle(SpanStyle(color = c.ink)) { append(listening?.stable.orEmpty()) }
-                withStyle(SpanStyle(color = c.ink2)) { append(listening?.tail.orEmpty()) }
+                withStyle(SpanStyle(color = CapsuleChrome.label)) { append(listening?.stable.orEmpty()) }
+                withStyle(SpanStyle(color = CapsuleChrome.secondary)) { append(listening?.tail.orEmpty()) }
             }
         }
         if (converting && heard.isEmpty()) {
@@ -433,8 +434,8 @@ private fun Panel(talk: CapsuleTalk, state: HoldToTalk.State, below: Boolean) {
                 Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 52.dp).testTag("capsule-voice-converting"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             ) {
-                Spinner(Modifier.size(15.dp), spinning = !MikaTheme.reduceMotion, track = c.accentSoft, head = c.accent)
-                Text(stringResource(R.string.voice_converting), style = SaidText, color = c.ink2, maxLines = 1)
+                Spinner(Modifier.size(15.dp), spinning = !MikaTheme.reduceMotion, track = CapsuleChrome.secondary, head = CapsuleChrome.label)
+                Text(stringResource(R.string.voice_converting), style = SaidText, color = CapsuleChrome.secondary, maxLines = 1)
             }
         } else {
             Text(
@@ -446,7 +447,7 @@ private fun Panel(talk: CapsuleTalk, state: HoldToTalk.State, below: Boolean) {
         }
         if (!converting) {
             Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
-                VoiceWave(listening?.level ?: 0f, flat = cancel, reduceMotion = MikaTheme.reduceMotion, color = if (cancel || edit) c.ink3 else c.accent)
+                VoiceWave(listening?.level ?: 0f, flat = cancel, reduceMotion = MikaTheme.reduceMotion, color = if (cancel || edit) CapsuleChrome.secondary else CapsuleChrome.holdRing)
             }
         }
         // 在转时中间已经写着「转文字…」,底下不再重复
@@ -458,6 +459,6 @@ private fun Panel(talk: CapsuleTalk, state: HoldToTalk.State, below: Boolean) {
             listening?.live == true -> stringResource(if (below) R.string.capsule_voice_foot_send_down else R.string.capsule_voice_foot_send_up)
             else -> stringResource(if (below) R.string.capsule_voice_foot_convert_down else R.string.capsule_voice_foot_convert_up)
         }
-        Text(foot, Modifier.fillMaxWidth().padding(top = 8.dp), style = FootText, color = c.ink3, maxLines = 2)
+        Text(foot, Modifier.fillMaxWidth().padding(top = 8.dp), style = FootText, color = CapsuleChrome.secondary, maxLines = 2)
     }
 }
