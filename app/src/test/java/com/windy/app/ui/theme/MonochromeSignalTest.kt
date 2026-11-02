@@ -147,6 +147,23 @@ class MonochromeSignalTest {
     }
 
     @Test
+    fun chatChromeIsOutlineBubbleAndPlainComposer() {
+        val chat = File("src/main/java/com/windy/app/ui/ChatScreen.kt").readText()
+        assert(chat.contains("AirflowMark(20.dp)"))
+        assert(chat.contains("WINDY_WORDMARK"))
+        assert(chat.contains("MikaType.Wordmark"))
+        assert(chat.contains(".border(1.dp, colors.bubbleStroke, MikaShapes.UserBubble)"))
+        assertFalse(chat.contains("background(colors.accent, MikaShapes.UserBubble)"))
+        assertFalse(chat.contains("Brush."))
+        assertFalse(chat.contains("GlassBar("))
+        assert(chat.contains("padding(start = 16.dp, end = 16.dp"))
+        assertFalse(chat.contains("background(if (canSend) c.accent"))
+        val drawer = File("src/main/java/com/windy/app/ui/ChatDrawer.kt").readText()
+        assert(drawer.contains("AirflowMark("))
+        assertFalse(drawer.contains("MikaLogo("))
+    }
+
+    @Test
     fun themeSourceKeepsNoMikaBlue() {
         val colors = File("src/main/java/com/windy/app/ui/theme/Colors.kt").readText()
         assertFalse(colors.contains("0A7CFF"))

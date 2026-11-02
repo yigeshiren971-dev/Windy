@@ -82,7 +82,7 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.toSize
 import com.windy.app.ui.theme.MikaMotion
-import com.windy.app.ui.components.MikaLogo
+import com.windy.app.ui.components.AirflowMark
 import com.windy.app.ui.components.keepsKeyboard
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -227,7 +227,7 @@ fun ChatDrawer(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MikaLogo(36.dp, corner = 10.dp)
+            AirflowMark(20.dp)
             Column {
                 Text("Windy", style = MikaType.Title, color = c.ink)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
