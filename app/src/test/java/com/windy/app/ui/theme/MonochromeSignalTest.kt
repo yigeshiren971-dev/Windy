@@ -1,0 +1,110 @@
+package com.windy.app.ui.theme
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+import java.io.File
+
+class MonochromeSignalTest {
+    @Test
+    fun darkPaletteMatchesTheApprovedHex() {
+        assertEquals(Color(0xFF0A0B0D), DarkColors.bg)
+        assertEquals(Color(0xFF12141A), DarkColors.surface)
+        assertEquals(Color(0xFF2A2E36), DarkColors.hair)
+        assertEquals(Color(0xFFF4F5F7), DarkColors.ink)
+        assertEquals(Color(0xFF9AA0A8), DarkColors.ink2)
+        assertEquals(Color(0xFF7D838C), DarkColors.ink3)
+        assertEquals(Color(0xFFC5CAD1), DarkColors.mark)
+        assertEquals(Color(0xFFE8EAED), DarkColors.bubbleStroke)
+        assertEquals(Color(0xFFF4F5F7), DarkColors.accent)
+        assertEquals(Color.White.copy(alpha = 0.08f), DarkColors.accentSoft)
+        assertEquals(Color(0xFF0A0B0D), DarkColors.onAccent)
+        assertEquals(Color(0xFF8FA892), DarkColors.ok)
+        assertEquals(Color(0xFF2F3A32), DarkColors.okSoft)
+        assertEquals(Color(0xFFC4A574), DarkColors.warn)
+        assertEquals(Color(0xFFC4A574), DarkColors.warnSolid)
+        assertEquals(Color(0xFF3A3428), DarkColors.warnSoft)
+        assertEquals(Color(0xFFC98A86), DarkColors.bad)
+        assertEquals(Color(0xFF3A2C2C), DarkColors.badSoft)
+        assertEquals(Color(0xFF12141A), DarkColors.answer)
+        assertEquals(Color(0xFF2A2E36), DarkColors.greySoft)
+        assertEquals(Color(0xFF0A0B0D), DarkColors.thumb)
+        assertEquals(Color(0xFF9AA0A8), DarkColors.thumbOff)
+        assertEquals(Color.Transparent, DarkColors.cardShadow)
+        assertEquals(Color.Transparent, DarkColors.floatShadow)
+        assertEquals(
+            listOf(Color(0xFFF4F5F7), Color(0xFF9AA0A8), Color(0xFF7D838C), Color(0xFF5C6168)),
+            DarkColors.series,
+        )
+    }
+
+    @Test
+    fun lightPaletteIsTheInverseAndHasNoBlue() {
+        assertEquals(Color(0xFFF4F5F7), LightColors.bg)
+        assertEquals(Color(0xFFFFFFFF), LightColors.surface)
+        assertEquals(Color(0xFFE6E8EC), LightColors.answer)
+        assertEquals(Color(0xFFD5D8DE), LightColors.hair)
+        assertEquals(Color(0xFF0A0B0D), LightColors.ink)
+        assertEquals(Color(0xFF5C616A), LightColors.ink2)
+        assertEquals(Color(0xFF6E747C), LightColors.ink3)
+        assertEquals(Color(0xFF3A3F48), LightColors.mark)
+        assertEquals(Color(0xFF0A0B0D), LightColors.bubbleStroke)
+        assertEquals(Color(0xFF0A0B0D), LightColors.accent)
+        assertEquals(Color.Black.copy(alpha = 0.06f), LightColors.accentSoft)
+        assertEquals(Color(0xFFF4F5F7), LightColors.onAccent)
+        assertEquals(Color(0xFF2F6B45), LightColors.ok)
+        assertEquals(Color(0xFFE5EFE8), LightColors.okSoft)
+        assertEquals(Color(0xFF8A5A12), LightColors.warn)
+        assertEquals(Color(0xFFF3EBD9), LightColors.warnSoft)
+        assertEquals(Color(0xFF8E3A36), LightColors.bad)
+        assertEquals(Color(0xFFF6E6E4), LightColors.badSoft)
+        assertEquals(Color(0xFFD5D8DE), LightColors.greySoft)
+        assertEquals(Color(0xFFF4F5F7), LightColors.thumb)
+        assertEquals(Color(0xFF5C616A), LightColors.thumbOff)
+        assertEquals(
+            listOf(Color(0xFF0A0B0D), Color(0xFF5C616A), Color(0xFF6E747C), Color(0xFFD5D8DE)),
+            LightColors.series,
+        )
+        val banned = setOf(Color(0xFF0A7CFF), Color(0xFF3D97FF))
+        assertFalse(banned.contains(LightColors.accent))
+        assertFalse(banned.contains(DarkColors.accent))
+    }
+
+    @Test
+    fun capsuleChromeStaysOnTheDarkIdentity() {
+        assertEquals(Color(0xFF0A0B0D), CapsuleChrome.fill)
+        assertEquals(Color(0xFFC5CAD1), CapsuleChrome.ring)
+        assertEquals(Color(0xFFC5CAD1), CapsuleChrome.mark)
+        assertEquals(Color(0xFFF4F5F7), CapsuleChrome.label)
+        assertEquals(Color(0xFF9AA0A8), CapsuleChrome.secondary)
+        assertEquals(Color(0xFFF4F5F7), CapsuleChrome.holdRing)
+        assertEquals(Color(0xFFC4A574), CapsuleChrome.needs)
+        assertEquals(Color(0xFF8FA892), CapsuleChrome.ok)
+        assertEquals(Color(0xFFC98A86), CapsuleChrome.bad)
+    }
+
+    @Test
+    fun typeDropsDisplayWeightAndShapesLoseTheTail() {
+        assertEquals("WINDY", WINDY_WORDMARK)
+        assertEquals(FontWeight.Light, MikaType.Wordmark.fontWeight)
+        assertEquals(0.18.em, MikaType.Wordmark.letterSpacing)
+        assertEquals(FontWeight.Medium, MikaType.LargeTitle.fontWeight)
+        assertEquals(FontWeight.Medium, MikaType.Title.fontWeight)
+        assertEquals(FontWeight.Medium, MikaType.BodyStrong.fontWeight)
+        assertEquals(12.dp, MikaRadius.Card)
+        assertEquals(12.dp, MikaRadius.Bubble)
+        assertEquals(12.dp, MikaRadius.Button)
+        assertEquals(12.dp, MikaRadius.BubbleTail)
+    }
+
+    @Test
+    fun themeSourceKeepsNoMikaBlue() {
+        val colors = File("src/main/java/com/windy/app/ui/theme/Colors.kt").readText()
+        assertFalse(colors.contains("0A7CFF"))
+        assertFalse(colors.contains("3D97FF"))
+    }
+}
