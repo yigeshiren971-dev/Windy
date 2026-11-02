@@ -19,6 +19,18 @@ class AboutCopyTest {
     private val r010 = r020.copy(version = "0.1.0")
 
     @Test
+    fun aboutCopyDropsSloganAndUpdateDisclaimer() {
+        assertEquals("你手机上的私人助理", AboutCopy.TAGLINE)
+        assertFalse(AboutCopy.TAGLINE.contains("替你把事办成"))
+        assertTrue(AboutCopy.DATA_NOTE.startsWith("你发给 Windy 的话"))
+        assertTrue(AboutCopy.DATA_NOTE.contains("不收集你的数据"))
+        assertFalse(AboutCopy.DATA_NOTE.contains("检查更新"))
+        assertFalse(AboutCopy.DATA_NOTE.contains("此构建不会"))
+        assertEquals("你手機上的私人助理", ResFileTexts.traditional.strings.getValue("about_tagline"))
+        assertFalse(ResFileTexts.traditional.strings.getValue("about_data_note").contains("檢查更新"))
+    }
+
+    @Test
     fun checkRowStates() {
         assertEquals(AboutCopy.CheckValue(null), AboutCopy.checkValue(UpdateState()))
         assertTrue(AboutCopy.checkValue(UpdateState(status = CheckStatus.Checking)).spinner)

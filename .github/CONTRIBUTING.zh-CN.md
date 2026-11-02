@@ -58,5 +58,6 @@
 
 - 发布在 GitHub Releases，tag 用 `vX.Y.Z`，APK 作为附件挂在这个版本上。
 - 发布包用 `perf` 构建类型打，它用项目的正式签名。每个版本挂两个 APK，版本号和签名相同：`./gradlew :app:assemblePerf` 在 `app/build/outputs/apk/perf/` 下出 `app-universal-perf.apk`（全架构）和 `app-arm64-v8a-perf.apk`（只带 arm64-v8a 原生库，更小）。**先传 `app-universal-perf.apk`**，改名为 `Windy-vX.Y.Z.apk`；再传 `app-arm64-v8a-perf.apk`，改名为 `Windy-vX.Y.Z-arm64.apk`。旧版 App 取附件里第一个 `.apk`；新版 App 在支持 arm64-v8a 的设备上取 `-arm64.apk`，其他设备取全架构包。全架构包的名字不要改，用电脑装的说明和旧版 App 都按这个名字找。
-- 检查更新：每次打开 App 查一次 `https://api.github.com/repos/yigeshiren971-dev/Windy/releases/latest`，不经别的地址。
-- 关于页点「下载更新」后由系统下载服务在后台下载 APK，可查看进度、删除下载或失败后重试，重开应用仍可继续查看。下载完成后点「安装更新」，首次按提示允许 Windy 安装未知应用，再在系统安装页确认。安装前检查 APK 大小、发布附件提供的 SHA-256、包名、版本号和签名证书，系统安装器还会再验一次签名；自行编译、签名不同的版本不能直接覆盖成官方版，要先卸载。发布未包含 APK 时仍打开发布页。
+- 检查更新：每次打开 App 先查 `https://api.github.com/repos/yigeshiren971-dev/Windy/releases/latest`，失败再读默认分支上的 `updates/latest.json`（`WindyLinks.PUBLIC_UPDATE_FEED`）。不查上游 Mika。关于页没有「检查更新」一行；有更新的版本时，打开 App 会弹出安装提示。
+- 让已装的手机看到新版本：提高 `versionName` 和 `versionCode`，打好签名发布包，在 GitHub Releases 建 tag `vX.Y.Z`，上传 `Windy-vX.Y.Z-arm64.apk` 和 `Windy-vX.Y.Z.apk`，并更新默认分支上的 `updates/latest.json`（版本号、versionCode、这两个附件地址）。本仓库是私有的，未登录的 GitHub 会返回 404，不要把 token 写进 APK。把仓库改为公开，或把这份 JSON 和 APK 放到已经编译进 App 的公开地址上，手机才能下到更新。
+- 用户点更新提示后，由系统下载服务在后台下载 APK。下完后 Windy 打开系统安装器。首次按提示允许 Windy 安装未知应用，再在系统安装页确认。安装前检查 APK 大小、发布附件提供的 SHA-256、包名、版本号和签名证书，系统安装器还会再验一次签名；自行编译、签名不同的版本不能直接覆盖成官方版，要先卸载。发布未包含 APK 时仍打开发布页。

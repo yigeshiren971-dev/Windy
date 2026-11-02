@@ -22,7 +22,22 @@ data class ReleaseInfo(
     val apkSize: Long? = null,
     /** APK 附件的摘要,形如 `sha256:<hex>`;较早的附件没有,这时只靠包名、版本号和签名把关。 */
     val apkDigest: String? = null,
+    /** Android versionCode when the feed provides one. GitHub's release JSON does not. */
+    val versionCode: Int? = null,
 ) {
+    /**
+     * Newer than the installed app. A feed versionCode wins when both sides have one;
+     * otherwise the dotted version name is compared.
+     */
+    fun isNewerThan(versionName: String, versionCode: Int): Boolean {
+        val code = this.versionCode
+        if (code != null && versionCode > 0) {
+            if (code > versionCode) return true
+            if (code < versionCode) return false
+        }
+        return AppVersion.isNewer(version, versionName)
+    }
+
     /** 「从 GitHub 下载」打开的地址:有 APK 直链就下 APK,没有就打开发布页。 */
     val downloadUrl: String get() = apkUrl ?: pageUrl
 }
@@ -58,7 +73,57 @@ object Releases {
             apkUrl = apk?.str("browser_download_url"),
             apkSize = apk?.strOrNumber("size")?.toLongOrNull(),
             apkDigest = apk?.str("digest"),
+            versionCode = o.strOrNumber("versionCode")?.toIntOrNull(),
         )
+    }
+
+    /**
+     * Public manifest (`updates/latest.json`). A copy of the GitHub releases JSON is accepted too.
+     * Asset URLs may be `url` or `browser_download_url`. `sha256` may be hex or `sha256:<hex>`.
+     */
+    fun fromManifest(text: String, deviceAbis: List<String> = emptyList()): ReleaseInfo {
+        val o = json.parseToJsonElement(text).jsonObject
+        if (o.str("tag_name") != null) return fromGitHub(text, deviceAbis)
+        val versionRaw = o.str("version") ?: o.str("versionName") ?: error("no version")
+        val assets = o["assets"]?.let { runCatching { it.jsonArray.map { el -> el.jsonObject } }.getOrNull() }.orEmpty()
+            .map { asset -> normalizeAsset(asset) }
+        val apk = pickApk(assets, deviceAbis)
+        val version = AppVersion.normalize(versionRaw)
+        return ReleaseInfo(
+            version = version,
+            name = o.str("name")?.takeIf { it.isNotBlank() } ?: version,
+            notes = (o.str("notes") ?: o.str("body")).orEmpty().trim(),
+            date = (o.str("date") ?: o.str("publishedAt") ?: o.str("published_at"))?.take(10)?.takeIf { it.length == 10 },
+            pageUrl = o.str("pageUrl") ?: o.str("html_url") ?: WindyLinks.RELEASES,
+            apkUrl = apk?.str("browser_download_url"),
+            apkSize = apk?.strOrNumber("size")?.toLongOrNull(),
+            apkDigest = apk?.str("digest"),
+            versionCode = o.strOrNumber("versionCode")?.toIntOrNull(),
+        )
+    }
+
+    /** Keep the release that should be offered. Equal versions prefer the one that has an APK. */
+    fun prefer(a: ReleaseInfo?, b: ReleaseInfo?): ReleaseInfo? {
+        if (a == null) return b
+        if (b == null) return a
+        val code = when {
+            a.versionCode != null && b.versionCode != null -> a.versionCode.compareTo(b.versionCode)
+            else -> 0
+        }
+        if (code != 0) return if (code > 0) a else b
+        val name = AppVersion.compare(a.version, b.version)
+        if (name != 0) return if (name > 0) a else b
+        return if (a.apkUrl != null) a else b
+    }
+
+    private fun normalizeAsset(asset: JsonObject): JsonObject = buildJsonObject {
+        for ((k, v) in asset) put(k, v)
+        if (asset.str("browser_download_url") == null) asset.str("url")?.let { put("browser_download_url", it) }
+        if (asset.str("digest") == null) {
+            asset.str("sha256")?.let { sha ->
+                put("digest", if (sha.startsWith("sha256:")) sha else "sha256:$sha")
+            }
+        }
     }
 
     /**
@@ -83,6 +148,7 @@ object Releases {
         r.apkUrl?.let { put("apkUrl", it) }
         r.apkSize?.let { put("apkSize", it) }
         r.apkDigest?.let { put("apkDigest", it) }
+        r.versionCode?.let { put("versionCode", it) }
     }
 
     fun fromJson(o: JsonObject): ReleaseInfo? = runCatching {
@@ -90,6 +156,7 @@ object Releases {
             version = o.str("version")!!, name = o.str("name") ?: o.str("version")!!, notes = o.str("notes").orEmpty(),
             date = o.str("date"), pageUrl = o.str("pageUrl") ?: WindyLinks.RELEASES, apkUrl = o.str("apkUrl"),
             apkSize = o.strOrNumber("apkSize")?.toLongOrNull(), apkDigest = o.str("apkDigest"),
+            versionCode = o.strOrNumber("versionCode")?.toIntOrNull(),
         )
     }.getOrNull()
 

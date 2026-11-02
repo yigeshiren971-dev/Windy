@@ -35,7 +35,7 @@
     <string name="about_repo_sub">%1$s · estrelas são bem-vindas</string>
     <string name="about_guide">Guia e como contribuir</string>
     <string name="about_guide_sub">Primeiros passos; adicione conhecimento sobre apps mesmo sem programar</string>
-    <string name="about_data_note">O que você envia ao Windy — mensagens, conteúdo da tela e capturas — vai apenas para o provedor de modelo que você configurou. O Windy não tem servidores próprios e não coleta seus dados. Esta compilação não consulta o projeto Mika original em busca de atualizações.</string>
+    <string name="about_data_note">O que você envia ao Windy — mensagens, conteúdo da tela e capturas — vai apenas para o provedor de modelo que você configurou. O Windy não tem servidores próprios e não coleta seus dados.</string>
     <string name="about_license_link">Licença Apache-2.0</string>
     <string name="about_author">WD · © 2026</string>
     <string name="about_license_title">Licença Apache-2.0</string>

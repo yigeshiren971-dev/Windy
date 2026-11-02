@@ -1,7 +1,5 @@
 package com.windy.app.ui
 
-import androidx.compose.ui.res.stringResource
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,121 +24,40 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.windy.app.R
-import com.windy.app.about.CheckStatus
-import com.windy.app.about.WindyLinks
 import com.windy.app.about.ReleaseInfo
-import com.windy.app.about.UpdateState
-import com.windy.app.ui.components.ButtonKind
-import com.windy.app.ui.components.GroupCard
-import com.windy.app.ui.components.ListRow
 import com.windy.app.ui.components.MikaButton
 import com.windy.app.ui.components.PageScaffold
-import com.windy.app.ui.components.RowChevron
 import com.windy.app.ui.components.RowValue
 import com.windy.app.ui.components.ValueTone
 import com.windy.app.ui.theme.MikaIcons
 import com.windy.app.ui.theme.MikaTheme
 import com.windy.app.ui.theme.MikaType
 
-/** 关于页上点开的底部面板。 */
-private enum class AboutSheet { Update, Changelog, Feedback, Group, Diagnostics }
-
 /**
- * 关于 Windy:顶上图标、名字、一句话介绍、版本(Beta 标记、构建编号);下面三组——检查更新与更新记录,
- * 联系作者与反馈,关注作者、开源仓库与使用说明;一段数据说明;最底下许可证与作者。
- * 外部链接都交给 [onOpenUrl](系统浏览器);手动检查的结果到了([UpdateState.manualRounds] 变了)才提示。
- * [diagnostics] 写出诊断信息(反馈面板里「复制诊断信息」点开预览时在后台线程调)。
+ * 关于 Windy:图标、名字、一句话介绍、版本号,以及隐私说明。
+ * 检查更新、更新记录、联系作者、反馈、仓库、使用说明都不在这一页。
+ * 有新版本时由 [AppUpdatePrompt] 在打开 App 时弹出,不从这里进。
  */
 @Composable
-fun AboutScreen(
-    versionName: String,
-    build: String,
-    beta: Boolean,
-    update: UpdateState,
-    issueUrl: String,
-    onCheck: () -> Unit,
-    onOpenUrl: (String) -> Unit,
-    onOpenLicense: () -> Unit,
-    onBack: () -> Unit,
-    diagnostics: () -> String = { "" },
-) {
+fun AboutScreen(versionName: String, onBack: () -> Unit) {
     val c = MikaTheme.colors
-    val context = LocalContext.current
-    var sheet by rememberSaveable { mutableStateOf<AboutSheet?>(null) }
-    // 点了「检查更新」后等这一轮结果:有新版直接弹出说明,没有就提示一句
-    var waitingRound by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(update.manualRounds) {
-        if (waitingRound >= 0 && update.manualRounds > waitingRound) {
-            waitingRound = -1
-            when {
-                update.update != null -> sheet = AboutSheet.Update
-                !WindyLinks.UPDATES_ENABLED ->
-                    Toast.makeText(context, AboutCopy.UPDATES_DISABLED_TOAST, Toast.LENGTH_SHORT).show()
-                update.status == CheckStatus.Failed ->
-                    Toast.makeText(context, AboutCopy.OFFLINE_TOAST, Toast.LENGTH_SHORT).show()
-                else -> Toast.makeText(context, AboutCopy.UP_TO_DATE_TOAST, Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
     PageScaffold(AboutCopy.TITLE, onBack) {
-        Hero(versionName, build, beta)
-
-        GroupCard {
-            val v = AboutCopy.checkValue(update)
-            ListRow(
-                MikaIcons.Refresh, AboutCopy.CHECK, if (update.hasUpdate) AboutCopy.CHECK_SUB_NEW else AboutCopy.CHECK_SUB, first = true,
-                onClick = {
-                    if (update.hasUpdate) sheet = AboutSheet.Update
-                    else if (update.status != CheckStatus.Checking) {
-                        waitingRound = update.manualRounds
-                        onCheck()
-                    }
-                },
-            ) {
-                TrailingValue(v)
-                RowChevron()
-            }
-            ListRow(MikaIcons.Lines, AboutCopy.CHANGELOG, AboutCopy.CHANGELOG_SUB, onClick = { sheet = AboutSheet.Changelog }) { RowChevron() }
-        }
-        GroupCard {
-            ListRow(MikaIcons.Chats, AboutCopy.GROUP, AboutCopy.GROUP_SUB, first = true, onClick = { sheet = AboutSheet.Group }) { RowChevron() }
-            ListRow(MikaIcons.Bug, AboutCopy.FEEDBACK, AboutCopy.FEEDBACK_SUB, onClick = { sheet = AboutSheet.Feedback }) { RowChevron() }
-        }
-        GroupCard {
-            var first = true
-            if (WindyLinks.X.isNotBlank()) {
-                ListRow(MikaIcons.XMark, AboutCopy.FOLLOW, AboutCopy.FOLLOW_SUB, first = first, onClick = { onOpenUrl(WindyLinks.X) }) { ExternalMark() }
-                first = false
-            }
-            if (WindyLinks.REPO.isNotBlank()) {
-                ListRow(MikaIcons.Code, AboutCopy.REPO, AboutCopy.REPO_SUB, first = first, onClick = { onOpenUrl(WindyLinks.REPO) }) { ExternalMark() }
-                first = false
-            }
-            ListRow(MikaIcons.Book, AboutCopy.GUIDE, AboutCopy.GUIDE_SUB, first = first, onClick = { onOpenUrl(WindyLinks.README) }) { ExternalMark() }
-        }
-
+        Hero(versionName)
         Row(
             Modifier.fillMaxWidth().padding(top = 2.dp).background(c.okSoft, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -148,43 +65,36 @@ fun AboutScreen(
             Icon(MikaIcons.Shield, null, Modifier.padding(top = 1.dp).size(18.dp), tint = c.ok)
             Text(AboutCopy.DATA_NOTE, style = MikaType.Caption, color = c.ink2)
         }
-
-        Column(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                buildAnnotatedString {
-                    val (before, after) = stringResource(R.string.about_released_under).split("%1\$s").let { it[0] to it.getOrElse(1) { "" } }
-                    append(before)
-                    withStyle(SpanStyle(color = c.accent)) { append(AboutCopy.LICENSE_LINK) }
-                    append(after)
-                },
-                Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onOpenLicense).padding(horizontal = 6.dp, vertical = 2.dp)
-                    .testTag("about-license"),
-                style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center,
-            )
-            Text(AboutCopy.AUTHOR, Modifier.padding(top = 2.dp), style = MikaType.Hint, color = c.ink3)
-        }
     }
+}
 
-    val close = { sheet = null }
-    when (sheet) {
-        AboutSheet.Update -> update.update?.let { r ->
-            UpdateSheet(r, versionName, beta, onOpenUrl = { close(); onOpenUrl(it) }, onDismiss = close)
-        }
-        AboutSheet.Changelog -> ChangelogSheet(update.latest, onOpenAll = { close(); onOpenUrl(WindyLinks.RELEASES) }, onDismiss = close)
-        AboutSheet.Feedback -> FeedbackSheet(
-            onGitHub = { close(); onOpenUrl(issueUrl) },
-            onDiagnostics = { sheet = AboutSheet.Diagnostics },
-            onGroup = { sheet = AboutSheet.Group },
-            onDismiss = close,
+/**
+ * 打开 App 时,若已查到更新的版本,弹出更新说明。点主要按钮会下载并用系统安装器升级。
+ * 关掉之后,下次再打开(回到前台)还会再问;这一次前台里不反复弹。
+ */
+@Composable
+fun AppUpdatePrompt(release: ReleaseInfo?, currentVersion: String, onOpenUrl: (String) -> Unit) {
+    var starts by remember { mutableIntStateOf(0) }
+    LifecycleStartEffect(Unit) {
+        starts++
+        onStopOrDispose { }
+    }
+    var dismissedStart by remember { mutableIntStateOf(-1) }
+    var dismissedKey by remember { mutableStateOf<String?>(null) }
+    val key = release?.let { "${it.versionCode ?: "-"}:${it.version}" }
+    if (release != null && key != null && (dismissedKey != key || dismissedStart != starts)) {
+        UpdateSheet(
+            release, currentVersion, beta = false, onOpenUrl = onOpenUrl,
+            onDismiss = {
+                dismissedKey = key
+                dismissedStart = starts
+            },
         )
-        AboutSheet.Diagnostics -> DiagnosticsSheet(diagnostics, onDismiss = close)
-        AboutSheet.Group -> GroupSheet(onDismiss = close)
-        null -> Unit
     }
 }
 
 @Composable
-private fun Hero(versionName: String, build: String, beta: Boolean) {
+private fun Hero(versionName: String) {
     val c = MikaTheme.colors
     Column(
         Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 18.dp),
@@ -196,16 +106,11 @@ private fun Hero(versionName: String, build: String, beta: Boolean) {
         )
         Text("Windy", Modifier.padding(top = 12.dp), style = MikaType.Title, fontWeight = FontWeight.Bold, color = c.ink)
         Text(AboutCopy.TAGLINE, Modifier.padding(top = 4.dp), style = MikaType.Caption, color = c.ink2, textAlign = TextAlign.Center)
-        Row(Modifier.padding(top = 10.dp).testTag("about-version"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(AboutCopy.version(versionName), style = MikaType.Hint, color = c.ink3)
-            if (beta) {
-                Text(
-                    AboutCopy.BETA, Modifier.background(c.accentSoft, RoundedCornerShape(7.dp)).padding(horizontal = 7.dp, vertical = 1.dp),
-                    style = MikaType.Hint, fontWeight = FontWeight.SemiBold, color = c.accent,
-                )
-            }
-            Text("· ${AboutCopy.buildLabel(build)}", style = MikaType.Hint, color = c.ink3)
-        }
+        Text(
+            AboutCopy.version(versionName),
+            Modifier.padding(top = 10.dp).testTag("about-version"),
+            style = MikaType.Hint, color = c.ink3,
+        )
     }
 }
 
@@ -278,42 +183,6 @@ private fun UpdateSheet(r: ReleaseInfo, current: String, beta: Boolean, onOpenUr
             Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onDismiss).padding(vertical = 10.dp),
             style = MikaType.Caption, color = MikaTheme.colors.ink3, textAlign = TextAlign.Center,
         )
-    }
-}
-
-@Composable
-private fun ChangelogSheet(latest: ReleaseInfo?, onOpenAll: () -> Unit, onDismiss: () -> Unit) {
-    val c = MikaTheme.colors
-    AboutSheetFrame(AboutCopy.CHANGELOG, null, "changelog-sheet", onDismiss) {
-        if (latest == null) {
-            Text(AboutCopy.CHANGELOG_EMPTY, Modifier.padding(top = 10.dp), style = MikaType.Caption, color = c.ink3)
-        } else {
-            Text(
-                latest.version + (latest.date?.let { " · $it" } ?: ""), Modifier.padding(top = 10.dp),
-                style = MikaType.Label, color = c.ink,
-            )
-            if (latest.notes.isNotBlank()) NotesBox(latest.notes)
-        }
-        MikaButton(AboutCopy.CHANGELOG_ALL, onOpenAll, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.Tonal)
-    }
-}
-
-@Composable
-private fun FeedbackSheet(onGitHub: () -> Unit, onDiagnostics: () -> Unit, onGroup: () -> Unit, onDismiss: () -> Unit) {
-    AboutSheetFrame(AboutCopy.FEEDBACK, AboutCopy.FEEDBACK_SHEET_SUB, "feedback-sheet", onDismiss) {
-        Column(Modifier.padding(top = 6.dp)) {
-            FeedbackOption(MikaIcons.Code, AboutCopy.FEEDBACK_GITHUB, AboutCopy.FEEDBACK_GITHUB_SUB, first = true, onGitHub)
-            FeedbackOption(MikaIcons.Copy, AboutCopy.DIAGNOSTICS, AboutCopy.DIAGNOSTICS_SUB, first = false, onDiagnostics)
-            // 作者微信、X 群聊都在联系作者面板里,这里只开那个面板
-            FeedbackOption(MikaIcons.Chats, AboutCopy.FEEDBACK_GROUP, AboutCopy.GROUP_SUB, first = false, onGroup)
-        }
-    }
-}
-
-@Composable
-private fun FeedbackOption(icon: ImageVector, title: String, sub: String, first: Boolean, onClick: () -> Unit) {
-    Box(Modifier.testTag("feedback-option")) {
-        ListRow(icon, title, sub, first = first, onClick = onClick)
     }
 }
 

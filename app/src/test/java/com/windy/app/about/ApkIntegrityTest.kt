@@ -9,8 +9,22 @@ import org.junit.rules.TemporaryFolder
 class ApkIntegrityTest {
     @get:Rule val temp = TemporaryFolder()
 
-    @Test fun rejectsDownloadsWhileUpdatesDisabled() {
+    @Test fun acceptsThisReposReleaseApkAndFeedHostApk() {
+        ApkIntegrity.requireOfficialUrl(
+            "https://github.com/yigeshiren971-dev/Windy/releases/download/v1.0.7/Windy-v1.0.7-arm64.apk",
+        )
+        ApkIntegrity.requireOfficialUrl(
+            "https://raw.githubusercontent.com/yigeshiren971-dev/Windy/main/updates/Windy-v1.0.7-arm64.apk",
+        )
+    }
+
+    @Test fun rejectsOtherReposAndPlaceholderUrls() {
         rejects { ApkIntegrity.requireOfficialUrl("https://github.com/YOUR_ORG/Windy/releases/download/v0.2.0/Windy.apk") }
+        rejects {
+            ApkIntegrity.requireOfficialUrl(
+                "https://raw.githubusercontent.com/other/Windy/main/Windy.apk",
+            )
+        }
     }
 
     @Test fun rejectsUntrustedDownloads() {

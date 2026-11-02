@@ -25,7 +25,7 @@ English · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/re
 
 </div>
 
-> **Windy** is a derivative of the Apache-2.0 project [Mika](https://github.com/wangzan101/Mika) (Copyright 2026 wangzan101). It is not the original app and is not published by its authors. In-app update checks are off and do not query upstream Mika releases. Source repository: https://github.com/yigeshiren971-dev/Windy. See `LICENSE`, `NOTICE`, and `licenses/THIRD_PARTY_NOTICES.md`.
+> **Windy** is a derivative of the Apache-2.0 project [Mika](https://github.com/wangzan101/Mika) (Copyright 2026 wangzan101). It is not the original app and is not published by its authors. In-app updates check this repository's GitHub releases and `updates/latest.json`, not upstream Mika. Source repository: https://github.com/yigeshiren971-dev/Windy. See `LICENSE`, `NOTICE`, and `licenses/THIRD_PARTY_NOTICES.md`.
 
 
 

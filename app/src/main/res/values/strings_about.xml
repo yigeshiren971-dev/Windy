@@ -35,7 +35,7 @@
     <string name="about_repo_sub">%1$s · stars welcome</string>
     <string name="about_guide">Guide &amp; how to contribute</string>
     <string name="about_guide_sub">Getting started; add app knowledge even without coding</string>
-    <string name="about_data_note">What you send Windy — messages, screen content and screenshots — goes only to the model provider you set up. Windy has no servers of its own and collects none of your data. This build does not check the original Mika project for updates.</string>
+    <string name="about_data_note">What you send Windy — messages, screen content and screenshots — goes only to the model provider you set up. Windy has no servers of its own and collects none of your data.</string>
     <string name="about_license_link">Apache-2.0 license</string>
     <string name="about_author">WD · © 2026</string>
     <string name="about_license_title">Apache-2.0 License</string>

@@ -73,6 +73,33 @@ class ReleasesTest {
     """.trimIndent()
 
     @Test
+    fun readsPublicManifestAndPicksArm64() {
+        val text = """
+            {
+              "version": "1.0.8",
+              "versionCode": 40,
+              "name": "Windy 1.0.8",
+              "notes": "修复",
+              "date": "2026-11-02",
+              "pageUrl": "https://github.com/yigeshiren971-dev/Windy/releases/tag/v1.0.8",
+              "assets": [
+                {"name": "Windy-v1.0.8.apk", "url": "https://github.com/yigeshiren971-dev/Windy/releases/download/v1.0.8/Windy-v1.0.8.apk", "size": 80},
+                {"name": "Windy-v1.0.8-arm64.apk", "url": "https://github.com/yigeshiren971-dev/Windy/releases/download/v1.0.8/Windy-v1.0.8-arm64.apk", "size": 50, "sha256": "abcd"}
+              ]
+            }
+        """.trimIndent()
+        val r = Releases.fromManifest(text, listOf("arm64-v8a"))
+        assertEquals("1.0.8", r.version)
+        assertEquals(40, r.versionCode)
+        assertEquals("https://github.com/yigeshiren971-dev/Windy/releases/download/v1.0.8/Windy-v1.0.8-arm64.apk", r.apkUrl)
+        assertEquals("sha256:abcd", r.apkDigest)
+        assertEquals(50L, r.apkSize)
+        assertTrue(r.isNewerThan("1.0.7", 35))
+        assertTrue(!r.isNewerThan("1.0.8", 40))
+        assertEquals(r, Releases.fromJson(Releases.toJson(r)))
+    }
+
+    @Test
     fun arm64DevicePicksTheArm64Apk() {
         val r = Releases.fromGitHub(split, listOf("arm64-v8a", "armeabi-v7a", "armeabi"))
         assertEquals("https://github.com/x/Windy-v0.1.40-arm64.apk", r.apkUrl)

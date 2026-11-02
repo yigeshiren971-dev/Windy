@@ -43,9 +43,6 @@ import com.windy.app.cap.web.WebSites
 import com.windy.app.browser.UserBrowser
 import com.windy.app.BuildConfig
 import com.windy.app.MikaApp
-import com.windy.app.about.Diagnostics
-import com.windy.app.about.DiagnosticsCollector
-import com.windy.app.about.WindyLinks
 import com.windy.app.chat.ConversationStore
 import com.windy.app.record.RunStore
 import com.windy.app.task.TaskService
@@ -355,25 +352,7 @@ private fun MikaRoot(store: ProviderStore, monitor: SystemStatusMonitor, activit
         }
         Route.Models -> ModelsScreen(store, onBack = back, onOpenSpeech = { nav.push(Route.SpeechModel) })
         Route.SpeechModel -> SpeechModelScreen(store, onBack = back)
-        Route.About -> AboutScreen(
-            versionName = BuildConfig.VERSION_NAME, build = BuildConfig.GIT_HASH, beta = BuildConfig.BETA,
-            update = updateState,
-            issueUrl = remember {
-                WindyLinks.issueUrl(
-                    WindyLinks.Device(
-                        Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT,
-                        BuildConfig.VERSION_NAME, BuildConfig.GIT_HASH,
-                    ),
-                )
-            },
-            onCheck = app.updates::checkInBackground,
-            onOpenUrl = { openInBrowser(context, it) },
-            onOpenLicense = { nav.push(Route.License) },
-            onBack = back,
-            diagnostics = {
-                Diagnostics.render(DiagnosticsCollector.collect(context, status))
-            },
-        )
+        Route.About -> AboutScreen(versionName = BuildConfig.VERSION_NAME, onBack = back)
         Route.License -> LicensesScreen(onBack = back)
         Route.Browser -> BrowserScreen(remember { UserBrowser.of(context) }, onBack = back)
         Route.Memory -> {
@@ -420,4 +399,9 @@ private fun MikaRoot(store: ProviderStore, monitor: SystemStatusMonitor, activit
             nav.reset()
         })
     }
+    AppUpdatePrompt(
+        release = updateState.update,
+        currentVersion = BuildConfig.VERSION_NAME,
+        onOpenUrl = { openInBrowser(context, it) },
+    )
 }

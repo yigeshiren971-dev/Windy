@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_tagline">你手機上的私人助理，替你把事辦成</string>
+    <string name="about_tagline">你手機上的私人助理</string>
     <string name="about_check">檢查更新</string>
     <string name="about_check_sub">此組建已關閉檢查更新</string>
     <string name="about_check_sub_new">有新版本</string>
@@ -35,7 +35,7 @@
     <string name="about_repo_sub">%1$s · 歡迎點星</string>
     <string name="about_guide">使用說明與參與方式</string>
     <string name="about_guide_sub">上手指南；不會寫程式碼也能補充 App 知識</string>
-    <string name="about_data_note">你發給 Windy 的話、螢幕內容和截圖，只發給你自己設定的模型服務商。Windy 沒有自己的伺服器，不收集你的資料。此組建不會向原 Mika 專案檢查更新。</string>
+    <string name="about_data_note">你發給 Windy 的話、螢幕內容和截圖，只發給你自己設定的模型服務商。Windy 沒有自己的伺服器，不收集你的資料。</string>
     <string name="about_license_link">Apache-2.0 開源許可</string>
     <string name="about_author">WD · © 2026</string>
     <string name="about_license_title">Apache-2.0 授權條款</string>

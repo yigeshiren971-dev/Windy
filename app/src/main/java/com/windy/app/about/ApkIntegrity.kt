@@ -24,16 +24,34 @@ internal object ApkIntegrity {
     private val official = "${WindyLinks.RELEASES}/download/".toHttpUrl()
 
     fun requireOfficialUrl(url: String) {
-        // This derivative does not install updates from the original Mika releases, and the
-        // placeholder repository is not a trusted download source until the owner fills it in.
-        if (!WindyLinks.UPDATES_ENABLED || "YOUR_ORG" in WindyLinks.REPO) {
-            throw IllegalArgumentException("in-app updates are disabled")
-        }
+        if (!WindyLinks.UPDATES_ENABLED) throw IllegalArgumentException("in-app updates are disabled")
         val parsed = url.toHttpUrl()
-        require(parsed.isHttps && parsed.host == official.host && parsed.port == 443)
+        require(parsed.isHttps && parsed.port == 443)
         require(parsed.username.isEmpty() && parsed.password.isEmpty())
-        require(parsed.encodedPath.startsWith(official.encodedPath))
         require(parsed.encodedPath.endsWith(".apk", ignoreCase = true))
+        if (isGithubRelease(parsed) || isFeedHostApk(parsed)) return
+        throw IllegalArgumentException("untrusted apk url")
+    }
+
+    /** GitHub release asset for this repo: releases/download, file name ending in .apk. */
+    private fun isGithubRelease(parsed: okhttp3.HttpUrl): Boolean =
+        parsed.host.equals(official.host, ignoreCase = true) &&
+            parsed.encodedPath.startsWith(official.encodedPath)
+
+    /**
+     * APKs hosted next to [WindyLinks.PUBLIC_UPDATE_FEED].
+     * `raw.githubusercontent.com` and gist hosts also serve other repos, so the path must
+     * name this repository. Any other feed host is the publisher's own public file host.
+     */
+    private fun isFeedHostApk(parsed: okhttp3.HttpUrl): Boolean {
+        val feed = runCatching { WindyLinks.PUBLIC_UPDATE_FEED.toHttpUrl() }.getOrNull() ?: return false
+        if (!parsed.host.equals(feed.host, ignoreCase = true)) return false
+        if (parsed.host.equals("raw.githubusercontent.com", ignoreCase = true) ||
+            parsed.host.equals("gist.githubusercontent.com", ignoreCase = true)
+        ) {
+            return parsed.encodedPath.contains("/yigeshiren971-dev/Windy/")
+        }
+        return true
     }
 
     /** 给了摘要就必须是 sha256 且对得上;别的写法也算对不上,不放过。 */
