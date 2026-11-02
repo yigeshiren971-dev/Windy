@@ -57,10 +57,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.geometry.Size
@@ -74,7 +70,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -97,9 +92,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import com.windy.app.ui.components.ButtonKind
 import com.windy.app.ui.components.ButtonSize
 import com.windy.app.ui.components.MikaButton
-import com.windy.app.ui.components.MikaLogo
+import com.windy.app.ui.components.AirflowMark
 import com.windy.app.ui.components.StepItem
 import com.windy.app.ui.components.StepState
+import com.windy.app.ui.theme.CapsuleChrome
 import com.windy.app.ui.theme.MikaIcons
 import com.windy.app.ui.theme.MikaMotion
 import com.windy.app.ui.theme.MikaShapes
@@ -112,10 +108,10 @@ private val BubbleShape = RoundedCornerShape(16.dp, 16.dp, 5.dp, 16.dp)
 private val CardWidth = 322.dp
 private val ScreenWidth = 104.dp
 private val ZoomWidth = 300.dp
-private val Title = TextStyle(fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
+private val Title = TextStyle(fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
 private val Sub = TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
 private val Body = TextStyle(fontSize = 13.5.sp, lineHeight = 20.sp)
-private val Strong = Body.copy(fontWeight = FontWeight.SemiBold)
+private val Strong = Body.copy(fontWeight = FontWeight.Medium)
 private val Step = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
 
 /** 卡片上的固定说法(按钮、链接、读屏描述)。 */
@@ -432,7 +428,7 @@ private fun CardFrame(height: Dp, fixed: Boolean = true, content: @Composable Co
 private fun Header(title: String, sub: String, actions: CardActions, handle: Modifier) {
     val c = MikaTheme.colors
     Row(handle.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        MikaLogo(28.dp, corner = 14.dp)
+        AirflowMark(28.dp, tint = CapsuleChrome.mark)
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
             Text(title, style = Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, style = Sub, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -447,7 +443,7 @@ private fun IdleHeader(card: CardView.Chat, actions: CardActions, handle: Modifi
     val c = MikaTheme.colors
     val continuing = !card.fresh && card.conversationId != null
     Row(handle.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        MikaLogo(28.dp, corner = 14.dp)
+        AirflowMark(28.dp, tint = CapsuleChrome.mark)
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 if (continuing) tr(R.string.card_continuing, card.title.orEmpty().let(ScreenCopy::plain).let { if (it.length > TITLE_MAX) it.take(TITLE_MAX) + "…" else it }) else CardCopy.NEW_CHAT,
@@ -741,15 +737,8 @@ internal fun Steps(steps: List<String>, max: Dp, tags: List<String?> = emptyList
     LaunchedEffect(steps.size) {
         if (following && !state.isScrollInProgress) state.scrollToItem(0)
     }
-    val fade = with(LocalDensity.current) { FadeEdge.toPx() }
     LazyColumn(
-        Modifier.testTag("capsule-steps").fillMaxWidth().heightIn(max = max)
-            .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-            .drawWithContent {
-                drawContent()
-                // 上面还有更早的步骤:顶上淡出
-                if (state.canScrollForward) drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = fade), blendMode = BlendMode.DstIn)
-            },
+        Modifier.testTag("capsule-steps").fillMaxWidth().heightIn(max = max),
         state = state,
         reverseLayout = true,
     ) {
@@ -774,8 +763,6 @@ internal fun Steps(steps: List<String>, max: Dp, tags: List<String?> = emptyList
         }
     }
 }
-
-private val FadeEdge = 28.dp
 
 @Composable
 private fun Action(text: String, kind: ButtonKind, onClick: () -> Unit) {

@@ -24,6 +24,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -83,10 +84,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
@@ -119,19 +122,15 @@ import com.windy.app.task.SteerNote
 import com.windy.app.task.SteerState
 import com.windy.app.task.TaskService
 import com.windy.app.task.unconsumed
+import com.windy.app.ui.components.AirflowMark
 import com.windy.app.ui.components.BarIconButton
 import com.windy.app.ui.components.ButtonKind
 import com.windy.app.ui.components.ButtonSize
-import com.windy.app.ui.components.GlassBackdrop
-import com.windy.app.ui.components.GlassBar
 import com.windy.app.ui.components.MikaButton
 import com.windy.app.ui.components.MikaCard
 import com.windy.app.ui.components.PageBackground
 import com.windy.app.ui.components.TopBar
 import com.windy.app.ui.components.cardSurface
-import com.windy.app.ui.components.floatShadow
-import com.windy.app.ui.components.glassSource
-import com.windy.app.ui.components.rememberGlassBackdrop
 import com.windy.app.ui.theme.MikaIcons
 import com.windy.app.ui.theme.MikaMotion
 import com.windy.app.ui.theme.MikaShapes
@@ -139,6 +138,7 @@ import com.windy.app.ui.theme.MikaSize
 import com.windy.app.ui.theme.MikaTheme
 import com.windy.app.ui.viewer.FileViewer
 import com.windy.app.ui.theme.MikaType
+import com.windy.app.ui.theme.WINDY_WORDMARK
 import com.windy.app.voice.HoldToTalk
 import com.windy.app.voice.VoiceSource
 import kotlinx.coroutines.delay
@@ -257,7 +257,6 @@ fun ChatScreen(
     }
 
     val c = MikaTheme.colors
-    val backdrop = rememberGlassBackdrop()
     val context = LocalContext.current
     /** 长按了的那条消息;菜单开着(收起的动画放完才清掉)。 */
     var menu by remember { mutableStateOf<MessageTarget?>(null) }
@@ -283,7 +282,7 @@ fun ChatScreen(
     PageBackground {
         CompositionLocalProvider(LocalMessageMenu provides menuHost) {
             LazyColumn(
-                Modifier.fillMaxSize().behindMenu(menuOpen) { lift.value }.voiceDim(voiceHolding, reduceMotion).glassSource(backdrop),
+                Modifier.fillMaxSize().behindMenu(menuOpen) { lift.value }.voiceDim(voiceHolding, reduceMotion),
                 state = listState,
                 contentPadding = with(density) {
                     PaddingValues(
@@ -317,14 +316,25 @@ fun ChatScreen(
         val sub = ChatCopy.subtitle(last, last?.let(vm::livePlace)) ?: kept?.let { ChatCopy.KEPT_PAGE to ChatCopy.Tone.Ok }
         Column(Modifier.behindMenu(menuOpen) { lift.value }.onSizeChanged { topHeight = it.height }) {
             TopBar(
-                ChatCopy.APP_TITLE,
-                left = MikaIcons.Menu, leftLabel = stringResource(R.string.chat_menu), onLeft = onOpenDrawer,
-                // 别的对话里还有任务在跑(并行时):菜单上一个小圆点,侧栏「进行中」里能切过去
+                title = "",
+                left = MikaIcons.Menu,
+                leftLabel = stringResource(R.string.chat_menu),
+                onLeft = onOpenDrawer,
                 leftBadge = others.isNotEmpty(),
+                brand = {
+                    AirflowMark(20.dp)
+                    Text(
+                        WINDY_WORDMARK,
+                        Modifier.padding(start = 8.dp),
+                        style = MikaType.Wordmark,
+                        color = c.ink,
+                        maxLines = 1,
+                    )
+                },
                 right = { BarIconButton(MikaIcons.New, stringResource(R.string.chat_new), { vm.newConversation() }, enabled = vm.canSwitch()) },
                 subtitle = sub?.first,
                 subtitleColor = when (sub?.second) {
-                    ChatCopy.Tone.Accent -> c.accent
+                    ChatCopy.Tone.Accent -> c.ink
                     ChatCopy.Tone.Warn -> c.warn
                     ChatCopy.Tone.Ok -> c.ok
                     null -> Color.Unspecified
@@ -334,7 +344,6 @@ fun ChatScreen(
 
         Composer(
             Modifier.align(Alignment.BottomCenter).behindMenu(menuOpen) { lift.value }.onSizeChanged { composerHeight = it.height },
-            backdrop = backdrop,
             text = input,
             onText = { input = it },
             mode = ui.composer,
@@ -453,8 +462,8 @@ private fun ExampleRow(icon: ImageVector, text: String, first: Boolean, onClick:
     Row(
         Modifier.fillMaxWidth()
             .then(if (first) Modifier else Modifier.drawBehind {
-                val y = 0.25.dp.toPx()
-                drawLine(c.hair, Offset(52.dp.toPx(), y), Offset(size.width, y), strokeWidth = 0.5.dp.toPx())
+                val y = 0.5.dp.toPx()
+                drawLine(c.hair, Offset(52.dp.toPx(), y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
             })
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 56.dp)
@@ -551,11 +560,15 @@ internal fun UserBubble(text: String, conversationId: String?, note: String? = n
             if ((!attached.hasAttachments || attached.words.isNotEmpty()) && (paged.page == null || quoted.words.isNotEmpty())) UserMessage(conversationId, attached.words.takeIf { attached.hasAttachments } ?: quoted.words, ChatThumbWidth) { words ->
                 // 选择文字时蓝底上选中的底色用白色半透明,把手照旧是蓝色(画在气泡外面)
                 val colors = MikaTheme.colors
-                CompositionLocalProvider(LocalTextSelectionColors provides TextSelectionColors(colors.accent, colors.onAccent.copy(alpha = 0.35f))) {
+                CompositionLocalProvider(LocalTextSelectionColors provides TextSelectionColors(colors.ink, colors.ink.copy(alpha = 0.2f))) {
                     MessageArea(
                         key, QuoteMessage.From.You, words, "selectable-user",
-                        Modifier.widthIn(max = max).background(colors.accent, MikaShapes.UserBubble),
-                        lifted = { LiftedMessage(MikaShapes.UserBubble, colors.accent) { UserBubbleText(words) } },
+                        Modifier.widthIn(max = max).border(1.dp, colors.bubbleStroke, MikaShapes.UserBubble),
+                        lifted = {
+                            Box(Modifier.border(1.dp, colors.bubbleStroke, MikaShapes.UserBubble)) {
+                                LiftedMessage(MikaShapes.UserBubble, Color.Transparent) { UserBubbleText(words) }
+                            }
+                        },
                     ) { UserBubbleText(words) }
                 }
             }
@@ -566,14 +579,14 @@ internal fun UserBubble(text: String, conversationId: String?, note: String? = n
 
 @Composable
 private fun UserBubbleText(words: String) {
-    Text(words, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), style = BubbleText, color = MikaTheme.colors.onAccent)
+    Text(words, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), style = BubbleText, color = MikaTheme.colors.ink)
 }
 
 /** 长按抬起的那条消息:[color] 底、带阴影;太长时(最高半屏)只露开头,下面裁掉。 */
 @Composable
 private fun LiftedMessage(shape: Shape, color: Color, content: @Composable () -> Unit) {
     Box(
-        Modifier.floatShadow(MikaTheme.colors, shape).background(color, shape).clip(shape)
+        Modifier.background(color, shape).clip(shape)
             .wrapContentHeight(Alignment.Top, unbounded = true),
     ) { content() }
 }
@@ -629,7 +642,9 @@ private fun InterruptedReply(text: String) {
 /** Windy 回答的底:很淡的灰,左下尾角。 */
 @Composable
 private fun Modifier.answerSurface(): Modifier =
-    background(MikaTheme.colors.answer, MikaShapes.AnswerBubble).padding(horizontal = 14.dp, vertical = 12.dp)
+    background(MikaTheme.colors.answer, MikaShapes.AnswerBubble)
+        .border(1.dp, MikaTheme.colors.hair, MikaShapes.AnswerBubble)
+        .padding(horizontal = 14.dp, vertical = 12.dp)
 
 // ---------- 进度 ----------
 
@@ -812,15 +827,14 @@ internal fun Spinner(modifier: Modifier, spinning: Boolean, track: Color, head: 
     val turn = if (!spinning) 0f else rememberInfiniteTransition(label = "spin").animateFloat(
         0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Restart), label = "spin",
     ).value
-    Box(
-        modifier.graphicsLayer { rotationZ = turn }
-            .border(2.dp, track, CircleShape)
-            .border(
-                2.dp,
-                Brush.sweepGradient(0f to Color.Transparent, 0.62f to Color.Transparent, 0.63f to head, 0.88f to head, 0.89f to Color.Transparent),
-                CircleShape,
-            ),
-    )
+    Canvas(modifier.graphicsLayer { rotationZ = turn }) {
+        val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+        val inset = stroke.width / 2
+        val topLeft = Offset(inset, inset)
+        val arc = Size(size.width - stroke.width, size.height - stroke.width)
+        drawArc(track, 0f, 360f, useCenter = false, topLeft = topLeft, size = arc, style = stroke)
+        drawArc(head, -90f, 100f, useCenter = false, topLeft = topLeft, size = arc, style = stroke)
+    }
 }
 
 /**
@@ -939,7 +953,7 @@ private fun StatusCard(
                             Box(Modifier.size(18.dp).background(MikaTheme.colors.warnSoft, CircleShape), contentAlignment = Alignment.Center) {
                                 Icon(MikaIcons.Exclaim, null, Modifier.size(11.dp), tint = MikaTheme.colors.warn)
                             }
-                            Text(line, style = MikaType.Caption, fontWeight = FontWeight.SemiBold, color = MikaTheme.colors.ink2)
+                            Text(line, style = MikaType.Caption, fontWeight = FontWeight.Medium, color = MikaTheme.colors.ink2)
                         }
                     }
                     MarkdownText(status.answer, AnswerText.copy(color = MikaTheme.colors.ink))
@@ -1098,8 +1112,6 @@ internal fun Composer(
     quote: QuoteMessage.Quote? = null,
     onRemoveQuote: () -> Unit = {},
     editRequest: Int = 0,
-    /** 输入栏后面那层内容的画面;为 null 时输入栏不做模糊、用不透明底。 */
-    backdrop: GlassBackdrop? = null,
     reduceMotion: Boolean = false,
     /** 按住说话从这里开会话;null 时输入框只能打字。 */
     voice: VoiceSource? = null,
@@ -1118,8 +1130,6 @@ internal fun Composer(
     val voiceHolding = vh?.holding == true
     LaunchedEffect(voiceHolding) { onVoiceHolding(voiceHolding) }
     var fieldFocused by remember { mutableStateOf(false) }
-    // 底部从页面底色淡出到透明,输入栏是浮在上面的玻璃
-    val fade = remember(c) { Brush.verticalGradient(0f to c.bg.copy(alpha = 0f), 0.6f to c.bg, 1f to c.bg) }
     val busy = mode == ComposerMode.Busy
     val density = LocalDensity.current
     val focus = LocalFocusManager.current
@@ -1181,9 +1191,8 @@ internal fun Composer(
     val turn by animateFloatAsState(if (panel == Panel.Open) 45f else 0f, if (reduceMotion) snap() else tween(200), label = "plus")
     Box(
         modifier.fillMaxWidth()
-            .background(fade)
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 6.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
     ) {
         Column(Modifier.fillMaxWidth()) {
             quote?.let { QuoteChip(it, onRemoveQuote, Modifier.padding(bottom = 6.dp)) }
@@ -1206,10 +1215,17 @@ internal fun Composer(
             if (vh != null) {
                 val title = if (busy && !steerTarget.isNullOrBlank()) stringResource(R.string.voice_steer_to, steerTarget)
                 else stringResource(R.string.voice_listening)
-                VoiceFloat(vh, vState, title, backdrop, reduceMotion)
+                VoiceFloat(vh, vState, title, null, reduceMotion)
             }
             Box(Modifier.fillMaxWidth()) {
-            GlassBar(Modifier.fillMaxWidth().keepsKeyboard(), backdrop) {
+            Row(
+                Modifier.fillMaxWidth().keepsKeyboard()
+                    .border(1.dp, c.hair, RoundedCornerShape(12.dp))
+                    .background(c.bg, RoundedCornerShape(12.dp))
+                    .heightIn(min = MikaSize.Composer)
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 if (attachPanel != null) {
                     val label = if (panel == Panel.Open) AttachCopy.CLOSE else AttachCopy.ADD
                     Box(
@@ -1237,7 +1253,7 @@ internal fun Composer(
                                 if (it.isFocused && panel == Panel.Open) panel = Panel.Yielding
                             },
                         textStyle = MikaType.Body.copy(color = c.ink),
-                        cursorBrush = SolidColor(c.accent),
+                        cursorBrush = SolidColor(c.ink),
                         maxLines = 5,
                     )
                     // 服务商松开后在转:输入框里转圈,转好的字填进来
@@ -1260,22 +1276,20 @@ internal fun Composer(
                 // 任务在跑时停止一直在;写了字再多一个发送,发出去的话交给当前任务
                 if (busy) {
                     Box(
-                        Modifier.size(MikaSize.IconButton).background(c.ink, CircleShape).clip(CircleShape)
+                        Modifier.size(MikaSize.IconButton)
                             .clickable(onClickLabel = stringResource(R.string.chat_stop), onClick = onStop),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(MikaIcons.Stop, stringResource(R.string.chat_stop), Modifier.size(26.dp), tint = c.bg)
+                        Icon(MikaIcons.Stop, stringResource(R.string.chat_stop), Modifier.size(26.dp), tint = c.ink)
                     }
                 }
                 if (!busy || canSend) {
                     Box(
                         Modifier.size(MikaSize.IconButton)
-                            .background(if (canSend) c.accent else c.greySoft, CircleShape)
-                            .clip(CircleShape)
                             .clickable(enabled = canSend, onClickLabel = stringResource(R.string.chat_send)) { panel = Panel.Closed; onSend() },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(MikaIcons.Up, stringResource(R.string.chat_send), Modifier.size(20.dp), tint = if (canSend) c.onAccent else c.ink3)
+                        Icon(MikaIcons.Up, stringResource(R.string.chat_send), Modifier.size(20.dp), tint = if (canSend) c.ink else c.ink2)
                     }
                 }
             }
@@ -1321,7 +1335,7 @@ private val StepText = TextStyle(fontSize = 14.sp, lineHeight = 19.sp)
 private val StepCurrentText = TextStyle(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
 private val NoteText = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp)
 private val DoneText = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
-private val NeedTitle = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold)
+private val NeedTitle = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
 private val CardBody = TextStyle(fontSize = 14.sp, lineHeight = 21.5.sp)
 private val PillText = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
 private val FileName = TextStyle(fontSize = 14.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)

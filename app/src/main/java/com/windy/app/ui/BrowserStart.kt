@@ -388,6 +388,6 @@ private fun SearchMini(icon: ImageVector = MikaIcons.Search) {
 }
 
 private val TileShape = RoundedCornerShape(16.dp)
-private val InitialLarge = MikaType.Title.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold)
+private val InitialLarge = MikaType.Title.copy(fontSize = 20.sp, fontWeight = FontWeight.Medium)
 private const val WIGGLE_DEG = 1.5f
 private const val WIGGLE_MS = 250

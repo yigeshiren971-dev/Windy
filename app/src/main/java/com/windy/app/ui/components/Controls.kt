@@ -3,6 +3,7 @@ package com.windy.app.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -54,7 +54,7 @@ import androidx.compose.runtime.getValue
 // ---------- 开关 ----------
 
 /**
- * 开关:44×26,打开时强调蓝。动画 200ms 减速,系统关了动画时直接到位。
+ * 开关:44×26,打开时主色轨道。动画 200ms 减速,系统关了动画时直接到位。
  * [onCheckedChange] 为空时只显示(整行可点时用)。
  */
 @Composable
@@ -68,8 +68,7 @@ fun MikaSwitch(
     val reduce = MikaTheme.reduceMotion
     val position by animateFloatAsState(if (checked) 1f else 0f, MikaMotion.switch(reduce), label = "switch")
     val track by animateColorAsState(if (checked) c.accent else c.greySoft, MikaMotion.switch(reduce), label = "switch-track")
-    val thumb = c.thumb
-    val ring = c.floatShadow.copy(alpha = 0.12f)
+    val thumbColor = if (checked) c.bg else c.ink2
     Box(
         modifier
             .then(
@@ -85,8 +84,7 @@ fun MikaSwitch(
                 val inset = 2.dp.toPx()
                 val cx = inset + r + (size.width - 2 * (inset + r)) * position
                 val center = Offset(cx, size.height / 2)
-                drawCircle(ring, r + 0.6.dp.toPx(), center.copy(y = center.y + 0.5.dp.toPx()))
-                drawCircle(thumb, r, center)
+                drawCircle(thumbColor, r, center)
             },
     )
 }
@@ -102,7 +100,7 @@ fun StatusPill(text: String, tone: PillTone = PillTone.Neutral, modifier: Modifi
     val (bg, fg) = when (tone) {
         PillTone.Ok -> c.okSoft to c.ok
         PillTone.Warn -> c.warnSoft to c.warn
-        PillTone.Accent -> c.accentSoft to c.accent
+        PillTone.Accent -> c.accentSoft to c.ink
         PillTone.Neutral -> c.greySoft to c.ink2
     }
     Text(
@@ -111,18 +109,18 @@ fun StatusPill(text: String, tone: PillTone = PillTone.Neutral, modifier: Modifi
     )
 }
 
-private val PillText = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
+private val PillText = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium)
 
 // ---------- 按钮 ----------
 
-/** 主按钮(强调蓝实底)、浅色次按钮(白底蓝字)、浅填充按钮、文字按钮。 */
+/** 主按钮(主色实底)、描边次按钮、描边浅按钮、文字按钮。 */
 enum class ButtonKind { Primary, Secondary, Tonal, Text }
 
 /** 大:页面底部 52;中:卡片里并排 42;小:行内 32 的胶囊。 */
 enum class ButtonSize(val height: Dp, val shape: RoundedCornerShape, val text: TextStyle, val padding: Dp) {
-    Large(MikaSize.Button, MikaShapes.Button, TextStyle(fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold), 20.dp),
-    Medium(42.dp, RoundedCornerShape(12.dp), TextStyle(fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold), 14.dp),
-    Small(32.dp, RoundedCornerShape(16.dp), TextStyle(fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold), 14.dp),
+    Large(MikaSize.Button, MikaShapes.Button, TextStyle(fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium), 20.dp),
+    Medium(42.dp, RoundedCornerShape(12.dp), TextStyle(fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium), 14.dp),
+    Small(32.dp, RoundedCornerShape(12.dp), TextStyle(fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium), 14.dp),
 }
 
 /** 按钮。宽度由 [modifier] 定(铺满、按权重分或包住文字)。 */
@@ -137,15 +135,13 @@ fun MikaButton(
 ) {
     val c = MikaTheme.colors
     val shape = size.shape
-    val (bg, fg) = when (kind) {
-        ButtonKind.Primary -> c.accent to c.onAccent
-        ButtonKind.Secondary -> c.surface to c.accent
-        ButtonKind.Tonal -> c.fill to c.ink
-        ButtonKind.Text -> Color.Transparent to c.accent
-    }
+    val bordered = kind == ButtonKind.Secondary || kind == ButtonKind.Tonal
+    val bg = if (kind == ButtonKind.Primary) c.accent else Color.Transparent
+    val fg = if (kind == ButtonKind.Primary) c.onAccent else c.ink
     Box(
         modifier
-            .then(if (kind == ButtonKind.Secondary) Modifier.cardSurface(c, shape) else Modifier.background(bg, shape))
+            .background(bg, shape)
+            .then(if (bordered) Modifier.border(1.dp, c.hair, shape) else Modifier)
             .clip(shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .alpha(if (enabled) 1f else 0.45f)
@@ -174,11 +170,7 @@ fun SegmentedControl(
             val on = i == selected
             Box(
                 Modifier.weight(1f).height(32.dp)
-                    .then(
-                        if (on) Modifier.shadow(1.dp, SegmentInner, clip = false, ambientColor = c.cardShadow, spotColor = c.cardShadow)
-                            .background(c.surface, SegmentInner)
-                        else Modifier,
-                    )
+                    .then(if (on) Modifier.background(c.surface, SegmentInner) else Modifier)
                     .clip(SegmentInner)
                     .selectable(on, role = Role.Tab) { onSelect(i) }
                     .then(if (tags != null) Modifier.testTag(tags[i]) else Modifier),
@@ -212,7 +204,7 @@ fun BarIconButton(
     val c = MikaTheme.colors
     Box(
         Modifier.size(MikaSize.IconButton)
-            .then(if (glass) Modifier.floatShadow(c, CircleShape).background(c.surface, CircleShape) else Modifier)
+            .then(if (glass) Modifier.background(c.surface, CircleShape) else Modifier)
             .clip(CircleShape)
             .clickable(enabled = enabled, onClickLabel = label, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -221,7 +213,7 @@ fun BarIconButton(
         if (badge) {
             Box(
                 Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 7.dp).size(8.dp)
-                    .background(c.bg, CircleShape).padding(1.dp).background(c.accent, CircleShape),
+                    .background(c.ink, CircleShape),
             )
         }
     }
@@ -239,6 +231,7 @@ fun TopBar(
     leftLabel: String = "",
     /** 左边按钮上的小圆点,见 [BarIconButton]。 */
     leftBadge: Boolean = false,
+    brand: (@Composable RowScope.() -> Unit)? = null,
     right: (@Composable RowScope.() -> Unit)? = null,
     subtitle: String? = null,
     subtitleColor: Color = Color.Unspecified,
@@ -251,18 +244,31 @@ fun TopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (left != null) BarIconButton(left, leftLabel, onLeft, badge = leftBadge) else Spacer(Modifier.size(MikaSize.IconButton))
-            Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(title, style = MikaType.Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (brand != null) {
+                if (left != null) BarIconButton(left, leftLabel, onLeft, badge = leftBadge)
+                brand()
+                Spacer(Modifier.weight(1f))
                 if (!subtitle.isNullOrEmpty()) {
                     Text(
                         subtitle, style = MikaType.Hint, fontWeight = FontWeight.Medium,
                         color = if (subtitleColor == Color.Unspecified) c.ink3 else subtitleColor, maxLines = 1,
                     )
                 }
+                if (right != null) Row(verticalAlignment = Alignment.CenterVertically, content = right)
+            } else {
+                if (left != null) BarIconButton(left, leftLabel, onLeft, badge = leftBadge) else Spacer(Modifier.size(MikaSize.IconButton))
+                Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(title, style = MikaType.Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (!subtitle.isNullOrEmpty()) {
+                        Text(
+                            subtitle, style = MikaType.Hint, fontWeight = FontWeight.Medium,
+                            color = if (subtitleColor == Color.Unspecified) c.ink3 else subtitleColor, maxLines = 1,
+                        )
+                    }
+                }
+                if (right != null) Row(verticalAlignment = Alignment.CenterVertically, content = right)
+                else Spacer(Modifier.size(MikaSize.IconButton))
             }
-            if (right != null) Row(verticalAlignment = Alignment.CenterVertically, content = right)
-            else Spacer(Modifier.size(MikaSize.IconButton))
         }
     }
 }
@@ -308,12 +314,12 @@ enum class TagTone { Neutral, Accent }
 @Composable
 fun CapabilityTag(text: String, tone: TagTone = TagTone.Neutral) {
     val c = MikaTheme.colors
-    val (bg, fg) = if (tone == TagTone.Accent) c.accentSoft to c.accent else c.greySoft to c.ink2
+    val (bg, fg) = if (tone == TagTone.Accent) c.accentSoft to c.ink else c.greySoft to c.ink2
     Text(text, Modifier.background(bg, TagShape).padding(horizontal = 7.dp, vertical = 2.dp), style = TagText, color = fg, maxLines = 1)
 }
 
 private val TagShape = RoundedCornerShape(7.dp)
-private val TagText = TextStyle(fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold)
+private val TagText = TextStyle(fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium)
 
 // ---------- 分页点 ----------
 
@@ -323,7 +329,7 @@ fun ProgressDots(count: Int, current: Int, modifier: Modifier = Modifier) {
     val c = MikaTheme.colors
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
         repeat(count) { i ->
-            Box(Modifier.size(if (i == current) 18.dp else 6.dp, 6.dp).background(if (i == current) c.accent else c.hair, CircleShape))
+            Box(Modifier.size(if (i == current) 18.dp else 6.dp, 6.dp).background(if (i == current) c.ink else c.hair, CircleShape))
         }
     }
 }

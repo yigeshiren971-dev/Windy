@@ -571,7 +571,7 @@ private fun AskField(chat: PageChat, hint: String, stop: (() -> Unit)?) {
     }
 }
 
-private val PanelShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
+private val PanelShape = MikaShapes.Sheet
 private val CardShape = RoundedCornerShape(16.dp)
 
 /**
@@ -681,6 +681,7 @@ fun PageCard(chat: PageChat, modifier: Modifier = Modifier) {
 /** 你在页面上动手、Windy 停下时顶上那一条:「你在操作，Windy 已暂停 · 继续」。 */
 @Composable
 fun PausedBanner(onResume: () -> Unit, modifier: Modifier = Modifier) {
+    val c = MikaTheme.colors
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF1D1F24))
             .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp).testTag("page-paused-banner"),
@@ -692,7 +693,7 @@ fun PausedBanner(onResume: () -> Unit, modifier: Modifier = Modifier) {
             tr(R.string.chat_continue),
             Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White).clickable(role = Role.Button, onClick = onResume)
                 .padding(horizontal = 12.dp, vertical = 5.dp).testTag("page-paused-resume"),
-            style = MikaType.Label.copy(fontWeight = FontWeight.SemiBold), color = Color(0xFF111111),
+            style = MikaType.Label.copy(fontWeight = FontWeight.Medium), color = c.ink,
         )
     }
 }

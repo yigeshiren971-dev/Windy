@@ -411,14 +411,14 @@ private fun TotalsCard(t: UsageTotals) {
     }
 }
 
-private val TotalStyle = TextStyle(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
+private val TotalStyle = TextStyle(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Medium)
 
 @Composable
 private fun Stat(label: String, value: String, modifier: Modifier) {
     Column(modifier) {
         Text(label, style = MikaType.Hint, color = MikaTheme.colors.ink3, maxLines = 1)
         Text(
-            value, Modifier.padding(top = 2.dp), style = MikaType.Value, fontWeight = FontWeight.SemiBold,
+            value, Modifier.padding(top = 2.dp), style = MikaType.Value, fontWeight = FontWeight.Medium,
             color = MikaTheme.colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -439,7 +439,7 @@ private fun ChartCard(title: String, hint: String, content: @Composable () -> Un
     }
 }
 
-private val CardTitle = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+private val CardTitle = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
 
 /** 没有用量时:一张居中的说明卡。 */
 @Composable
@@ -478,7 +478,7 @@ private fun RankRow(
     ) {
         Text(
             name, Modifier.width(118.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = (if (mono) RankMono else RankText).let { if (bold) it.copy(fontWeight = FontWeight.SemiBold) else it },
+            style = (if (mono) RankMono else RankText).let { if (bold) it.copy(fontWeight = FontWeight.Medium) else it },
             color = if (muted) c.ink3 else c.ink,
         )
         Box(Modifier.weight(1f).height(14.dp)) {
@@ -657,7 +657,7 @@ private fun TrendTip(b: UsageBucket, report: UsageReport, index: Int, gutter: Dp
     ) {
         Text(
             "${UsageCopy.period(b, report.step, today)} · ${UsageCopy.tokens(b.tokens)}",
-            style = TipText, fontWeight = FontWeight.SemiBold, color = c.bg, maxLines = 1,
+            style = TipText, fontWeight = FontWeight.Medium, color = c.bg, maxLines = 1,
         )
         rows.forEach { (id, v) ->
             val name = report.provider(id)?.let(UsageCopy::providerName) ?: id

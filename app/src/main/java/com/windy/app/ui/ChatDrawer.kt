@@ -82,7 +82,7 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.toSize
 import com.windy.app.ui.theme.MikaMotion
-import com.windy.app.ui.components.MikaLogo
+import com.windy.app.ui.components.AirflowMark
 import com.windy.app.ui.components.keepsKeyboard
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -227,7 +227,7 @@ fun ChatDrawer(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MikaLogo(36.dp, corner = 10.dp)
+            AirflowMark(20.dp)
             Column {
                 Text("Windy", style = MikaType.Title, color = c.ink)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -458,7 +458,7 @@ internal fun DeleteConversationDialog(title: String, impact: DeleteImpact, onCon
 internal const val MENU_IN_MS = 200
 internal const val MENU_OUT_MS = 140
 private val DrawerWidth = 304.dp
-private val DrawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+private val DrawerShape = RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp)
 internal val NavShape = RoundedCornerShape(12.dp)
 private val SectionText = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium)
 private val ConversationTitle = TextStyle(fontSize = 14.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)

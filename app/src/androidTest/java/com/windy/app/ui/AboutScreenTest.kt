@@ -51,7 +51,7 @@ class AboutScreenTest {
     @Test
     fun showsVersionAndPrivacyWithoutRows() {
         about()
-        compose.onNodeWithText("Windy").assertIsDisplayed()
+        compose.onNodeWithText("WINDY").assertIsDisplayed()
         compose.onNodeWithText("你手机上的私人助理").assertIsDisplayed()
         compose.onNodeWithText("版本 0.1.0").assertIsDisplayed()
         compose.onNodeWithText(AboutCopy.DATA_NOTE).assertIsDisplayed()

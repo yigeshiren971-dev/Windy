@@ -272,7 +272,7 @@ fun PhoneSetupContent(
                     // 这个环境没有能起助手的路:只说明,不列走不通的步骤
                     GroupCard {
                         Column(Modifier.padding(16.dp).testTag("setup-unavailable")) {
-                            Text(PhoneSetupCopy.UNAVAILABLE, style = MikaType.Body, fontWeight = FontWeight.SemiBold, color = c.ink)
+                            Text(PhoneSetupCopy.UNAVAILABLE, style = MikaType.Body, fontWeight = FontWeight.Medium, color = c.ink)
                             Text(
                                 PhoneSetupCopy.UNAVAILABLE_REASON, Modifier.padding(top = 8.dp),
                                 fontSize = 14.5.sp, lineHeight = 23.sp, color = c.ink2,
@@ -283,7 +283,7 @@ fun PhoneSetupContent(
                     if (view.phase == SetupPhase.Success) {
                         Text(
                             PhoneSetupCopy.SUCCESS_LINE, Modifier.padding(top = 4.dp, bottom = 16.dp).testTag("setup-success"),
-                            style = MikaType.Body, fontWeight = FontWeight.SemiBold, color = c.ok,
+                            style = MikaType.Body, fontWeight = FontWeight.Medium, color = c.ok,
                         )
                     } else {
                         Text(
@@ -354,7 +354,7 @@ private fun UsbStartCard(restart: HelperRestart, command: String, onCopy: () -> 
     val c = MikaTheme.colors
     val (title, body) = PhoneSetupCopy.usbCard(restart)
     Column(Modifier.padding(top = 10.dp).fillMaxWidth().background(c.accentSoft, RoundedCornerShape(12.dp)).padding(12.dp).testTag("setup-usb")) {
-        Text(title, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
+        Text(title, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = c.ink)
         Text(body, Modifier.padding(top = 2.dp), fontSize = 13.sp, lineHeight = 18.sp, color = c.ink2)
         Text(
             command, Modifier.padding(top = 8.dp).fillMaxWidth().background(c.fill, RoundedCornerShape(10.dp)).padding(10.dp).testTag("setup-usb-command"),
@@ -376,7 +376,7 @@ private fun StepRow(step: SetupStep, mark: StepMark, current: Boolean, first: Bo
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         copy.title, Modifier.weight(1f), style = MikaType.Body,
-                        fontWeight = if (mark == StepMark.Current || mark == StepMark.Failed) FontWeight.SemiBold else FontWeight.Medium,
+                        fontWeight = if (mark == StepMark.Current || mark == StepMark.Failed) FontWeight.Medium else FontWeight.Medium,
                         color = if (mark == StepMark.Todo || mark == StepMark.Skipped) c.ink3 else c.ink,
                     )
                     if (mark == StepMark.Done) RowValue(copy.done, ValueTone.Ok)
@@ -402,7 +402,7 @@ private fun StepBadge(n: Int, mark: StepMark) {
         when (mark) {
             StepMark.Done -> Icon(MikaIcons.Check, null, Modifier.size(15.dp), tint = c.onAccent)
             StepMark.Failed -> Icon(MikaIcons.Exclaim, null, Modifier.size(15.dp), tint = c.onAccent)
-            else -> Text("$n", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (mark == StepMark.Todo || mark == StepMark.Skipped) c.ink3 else c.onAccent)
+            else -> Text("$n", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = if (mark == StepMark.Todo || mark == StepMark.Skipped) c.ink3 else c.onAccent)
         }
     }
 }
@@ -432,7 +432,7 @@ private fun CurrentStepBody(
         Column(
             Modifier.padding(top = 10.dp).fillMaxWidth().background(MikaTheme.colors.badSoft, RoundedCornerShape(12.dp)).padding(12.dp),
         ) {
-            Text(fc.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MikaTheme.colors.bad)
+            Text(fc.title, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MikaTheme.colors.bad)
             Text(fc.body, Modifier.padding(top = 2.dp), fontSize = 13.sp, lineHeight = 18.sp, color = MikaTheme.colors.ink2)
         }
         // 要再运行 USB 命令时,下面的卡片里就有命令和复制按钮,不再重复一个
@@ -482,7 +482,7 @@ private fun CurrentStepBody(
                 Modifier.padding(top = 10.dp).fillMaxWidth().background(MikaTheme.colors.warnSoft, RoundedCornerShape(12.dp)).padding(12.dp)
                     .testTag("setup-heads-up"),
             ) {
-                Text(PhoneSetupCopy.HEADS_UP_LOWERED, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = MikaTheme.colors.warn)
+                Text(PhoneSetupCopy.HEADS_UP_LOWERED, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = MikaTheme.colors.warn)
             }
             PillButton(PhoneSetupCopy.OPEN_HEADS_UP, primary = false, tag = "setup-heads-up-open") { onOpenHeadsUp() }
         }
@@ -520,7 +520,7 @@ private fun AutoReadHint() {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(MikaIcons.Check, null, Modifier.size(20.dp), tint = c.ok)
-        Text(PhoneSetupCopy.AUTO_READ_HINT, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
+        Text(PhoneSetupCopy.AUTO_READ_HINT, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = c.ink)
     }
 }
 
@@ -537,7 +537,7 @@ private fun NotifyGuide() {
         PhoneSetupCopy.NOTIFY_GUIDE.forEachIndexed { i, line ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(22.dp).background(c.accent, CircleShape), contentAlignment = Alignment.Center) {
-                    Text("${i + 1}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.onAccent)
+                    Text("${i + 1}", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = c.onAccent)
                 }
                 Icon(icons[i], null, Modifier.size(18.dp), tint = c.accent)
                 Text(line, Modifier.weight(1f), fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = c.ink)
@@ -676,7 +676,7 @@ fun PhoneSetupLine(onOpen: () -> Unit) {
         Text(PhoneSetupCopy.DEGRADED_LINE, Modifier.weight(1f), fontSize = 13.sp, lineHeight = 18.sp, color = MikaTheme.colors.ink2)
         Text(
             PhoneSetupCopy.DEGRADED_ACTION, Modifier.clickable(onClick = onOpen).padding(4.dp).testTag("phone-setup-open"),
-            fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MikaTheme.colors.accent,
+            fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MikaTheme.colors.accent,
         )
     }
 }

@@ -262,7 +262,7 @@ private fun TagChip(t: Tag) {
     }
     Text(
         t.text, Modifier.background(bg, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp),
-        style = MikaType.Hint, fontWeight = FontWeight.SemiBold, color = fg,
+        style = MikaType.Hint, fontWeight = FontWeight.Medium, color = fg,
     )
 }
 

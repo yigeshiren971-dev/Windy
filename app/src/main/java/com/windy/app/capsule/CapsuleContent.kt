@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Shape
@@ -68,9 +67,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.windy.app.R
 import com.windy.app.ui.ScreenCopy
+import com.windy.app.ui.components.AirflowMark
 import com.windy.app.ui.components.ButtonSize
 import com.windy.app.ui.components.MikaButton
-import com.windy.app.ui.components.MikaLogo
+import com.windy.app.ui.theme.CapsuleChrome
 import com.windy.app.ui.theme.MikaColors
 import com.windy.app.ui.theme.MikaIcons
 import com.windy.app.ui.theme.MikaShapes
@@ -96,7 +96,7 @@ private const val HOLD_MS = 180
 private const val SPIN_MS = 1_200
 private val CapsuleText = TextStyle(fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
 private val BarDetail = TextStyle(fontSize = 11.5.sp, lineHeight = 15.sp)
-private val CountText = TextStyle(fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.SemiBold)
+private val CountText = TextStyle(fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium)
 
 /** 胶囊上的固定说法。 */
 object CapsuleCopy {
@@ -165,7 +165,7 @@ fun CapsuleContent(
 @Composable
 private fun Capsule(view: CapsuleView.Shown, end: Boolean, onTap: () -> Unit, tapLabel: String, a11y: Modifier, alpha: Float, flash: Int, holding: Boolean) {
     val c = MikaTheme.colors
-    // 长按说话中:放大一点、外面一圈蓝边(画在阴影边里,窗口大小不变)
+    // 长按说话中:放大一点、外圈变亮(窗口大小不变)
     val press = if (MikaTheme.reduceMotion) (if (holding) 1f else 0f)
         else animateFloatAsState(if (holding) 1f else 0f, tween(HOLD_MS), label = "hold").value
     val need = view.kind.needsYou || view.needCount > 0
@@ -187,7 +187,7 @@ private fun Capsule(view: CapsuleView.Shown, end: Boolean, onTap: () -> Unit, ta
             val ring = HoldRing.toPx()
             val r = size.height / 2 + ring / 2
             drawRoundRect(
-                c.accent.copy(alpha = press), Offset(-ring / 2, -ring / 2), Size(size.width + ring, size.height + ring),
+                CapsuleChrome.holdRing.copy(alpha = press), Offset(-ring / 2, -ring / 2), Size(size.width + ring, size.height + ring),
                 CornerRadius(r, r), style = Stroke(ring),
             )
         }.then(if (holding) Modifier.testTag("capsule-holding") else Modifier),
@@ -215,7 +215,6 @@ private fun Capsule(view: CapsuleView.Shown, end: Boolean, onTap: () -> Unit, ta
 /** 展开的胶囊里那一行:图标、状态标记、字;贴右边时图标在最右,和一颗时的位置一样。 */
 @Composable
 private fun PillRow(view: CapsuleView.Shown, end: Boolean, need: Boolean) {
-    val c = MikaTheme.colors
     val maxWidth = (LocalConfiguration.current.screenWidthDp * 0.6f).dp
     // 同一件事、同一个状态里换句只变宽:记下这一段里最宽的时候
     var widest by remember(view.widthEpoch) { mutableIntStateOf(0) }
@@ -232,7 +231,7 @@ private fun PillRow(view: CapsuleView.Shown, end: Boolean, need: Boolean) {
         Leading(view.kind)
         Text(
             view.text, Modifier.weight(1f, fill = false), style = CapsuleText,
-            color = if (need) c.warn else c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            color = if (need) CapsuleChrome.needs else CapsuleChrome.label, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         if (end) CapsuleLogo()
     }
@@ -241,33 +240,32 @@ private fun PillRow(view: CapsuleView.Shown, end: Boolean, need: Boolean) {
 /** 文字前面的状态标记:要你处理是呼吸点,办好了是勾,没办成是叹号,已停止是停止,后台网页运行中是绿点。 */
 @Composable
 private fun Leading(kind: CapsuleKind) {
-    val c = MikaTheme.colors
     when {
-        kind.needsYou -> BreathingDot(c)
-        kind == CapsuleKind.Done -> Icon(MikaIcons.Check, null, Modifier.size(16.dp), tint = c.ok)
-        kind == CapsuleKind.Failed -> Icon(MikaIcons.Exclaim, null, Modifier.size(16.dp), tint = c.ink3)
-        kind == CapsuleKind.Cancelled -> Icon(MikaIcons.Stop, null, Modifier.size(16.dp), tint = c.ink3)
-        kind == CapsuleKind.KeptPage -> LiveDot(c)
+        kind.needsYou -> BreathingDot()
+        kind == CapsuleKind.Done -> Icon(MikaIcons.Check, null, Modifier.size(16.dp), tint = CapsuleChrome.ok)
+        kind == CapsuleKind.Failed -> Icon(MikaIcons.Exclaim, null, Modifier.size(16.dp), tint = CapsuleChrome.secondary)
+        kind == CapsuleKind.Cancelled -> Icon(MikaIcons.Stop, null, Modifier.size(16.dp), tint = CapsuleChrome.secondary)
+        kind == CapsuleKind.KeptPage -> LiveDot()
         else -> Unit
     }
 }
 
 /** 后台网页运行中:绿色圆点,外面一圈淡绿。 */
 @Composable
-private fun LiveDot(c: MikaColors) {
+private fun LiveDot() {
     Box(Modifier.size(14.dp).testTag("capsule-live-dot"), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(14.dp).background(c.okSoft, MikaShapes.Pill))
-        Box(Modifier.size(8.dp).background(c.ok, MikaShapes.Pill))
+        Box(Modifier.size(14.dp).background(CapsuleChrome.ok.copy(alpha = 0.28f), MikaShapes.Pill))
+        Box(Modifier.size(8.dp).background(CapsuleChrome.ok, MikaShapes.Pill))
     }
 }
 
 /** 需要你:橙色圆点,外面一圈淡橙一呼一吸;关了动画时不动。 */
 @Composable
-private fun BreathingDot(c: MikaColors) {
+private fun BreathingDot() {
     val halo = breathe(still = 0f)
     Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(14.dp).graphicsLayer { alpha = halo }.background(c.warnSoft, MikaShapes.Pill))
-        Box(Modifier.size(8.dp).background(c.warnSolid, MikaShapes.Pill))
+        Box(Modifier.size(14.dp).graphicsLayer { alpha = halo }.background(CapsuleChrome.needs.copy(alpha = 0.35f), MikaShapes.Pill))
+        Box(Modifier.size(8.dp).background(CapsuleChrome.needs, MikaShapes.Pill))
     }
 }
 
@@ -280,11 +278,10 @@ private fun breathe(still: Float): Float = if (MikaTheme.reduceMotion) still els
 /** 一颗图标的外圈:干活中一段蓝弧绕着转(关了动画时是一整圈不动),等条件灰色一整圈,要你处理橙色一整圈一呼一吸;其余没有。 */
 @Composable
 private fun Ring(kind: CapsuleKind, need: Boolean, modifier: Modifier) {
-    val c = MikaTheme.colors
     val color = when {
-        need -> c.warnSolid
-        kind == CapsuleKind.Running -> c.accent
-        kind == CapsuleKind.Held -> c.ink3
+        need -> CapsuleChrome.needs
+        kind == CapsuleKind.Running -> CapsuleChrome.ring
+        kind == CapsuleKind.Held -> CapsuleChrome.secondary
         else -> return
     }
     val spin = kind == CapsuleKind.Running && !need && !MikaTheme.reduceMotion
@@ -297,7 +294,7 @@ private fun Ring(kind: CapsuleKind, need: Boolean, modifier: Modifier) {
         val topLeft = Offset(stroke / 2, stroke / 2)
         val box = Size(size.width - stroke, size.height - stroke)
         if (spin) {
-            drawArc(c.accentSoft, 0f, 360f, useCenter = false, topLeft = topLeft, size = box, style = Stroke(stroke))
+            drawArc(CapsuleChrome.ring.copy(alpha = 0.35f), 0f, 360f, useCenter = false, topLeft = topLeft, size = box, style = Stroke(stroke))
             drawArc(color, angle - 90f, 100f, useCenter = false, topLeft = topLeft, size = box, style = Stroke(stroke, cap = StrokeCap.Round))
         } else {
             drawArc(color.copy(alpha = strength), 0f, 360f, useCenter = false, topLeft = topLeft, size = box, style = Stroke(stroke))
@@ -308,34 +305,33 @@ private fun Ring(kind: CapsuleKind, need: Boolean, modifier: Modifier) {
 /** 一颗图标角上的标:好几件时写件数(要你处理橙、等条件灰、其余蓝);只一件时办好了绿勾,没办成、已停止灰色。 */
 @Composable
 private fun Badge(view: CapsuleView.Shown, need: Boolean, modifier: Modifier) {
-    val c = MikaTheme.colors
     if (view.count >= 2) {
         val fill = when {
-            need -> c.warnSolid
-            view.kind == CapsuleKind.Held -> c.ink3
-            else -> c.accent
+            need -> CapsuleChrome.needs
+            view.kind == CapsuleKind.Held -> CapsuleChrome.secondary
+            else -> CapsuleChrome.ring
         }
         Box(
-            modifier.testTag("capsule-count").background(c.surface, MikaShapes.Pill).padding(1.5.dp)
+            modifier.testTag("capsule-count").background(CapsuleChrome.fill, MikaShapes.Pill).padding(1.5.dp)
                 .sizeIn(minWidth = 15.dp, minHeight = 15.dp).background(fill, MikaShapes.Pill).padding(horizontal = 3.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text("${view.count}", style = CountText, color = c.onAccent, maxLines = 1)
+            Text("${view.count}", style = CountText, color = CapsuleChrome.fill, maxLines = 1)
         }
         return
     }
     val (icon, tint) = when (view.kind) {
-        CapsuleKind.Done -> MikaIcons.Check to c.ok
-        CapsuleKind.Failed -> MikaIcons.Exclaim to c.ink3
-        CapsuleKind.Cancelled -> MikaIcons.Stop to c.ink3
+        CapsuleKind.Done -> MikaIcons.Check to CapsuleChrome.ok
+        CapsuleKind.Failed -> MikaIcons.Exclaim to CapsuleChrome.secondary
+        CapsuleKind.Cancelled -> MikaIcons.Stop to CapsuleChrome.secondary
         else -> return
     }
     Box(
-        modifier.testTag("capsule-badge").size(16.dp).background(c.surface, MikaShapes.Pill).padding(1.5.dp)
+        modifier.testTag("capsule-badge").size(16.dp).background(CapsuleChrome.fill, MikaShapes.Pill).padding(1.5.dp)
             .background(tint, MikaShapes.Pill),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, null, Modifier.size(9.dp), tint = c.surface)
+        Icon(icon, null, Modifier.size(9.dp), tint = CapsuleChrome.fill)
     }
 }
 
@@ -380,21 +376,21 @@ private fun Modifier.morphLayout(m: Morph, end: Boolean): Modifier = layout { me
  */
 private fun Modifier.morphGlass(m: Morph, end: Boolean, c: MikaColors, need: Boolean, alpha: Float): Modifier =
     graphicsLayer {
+        c.hashCode()
         this.alpha = alpha
-        shadowElevation = 8.dp.toPx()
-        ambientShadowColor = c.floatShadow.copy(alpha = 0.25f)
-        spotShadowColor = c.floatShadow.copy(alpha = 0.3f)
         shape = EdgePill(m.width.value, end)
         clip = true
     }.drawWithContent {
         val pill = EdgePill(m.width.value, end)
         val o = pill.createOutline(size, layoutDirection, this)
-        drawOutline(o, c.surface.copy(alpha = 0.95f))
-        if (need) drawOutline(o, c.warnSoft)
+        drawOutline(o, CapsuleChrome.fill)
         drawContent()
-        val stroke = (if (need) 1.dp else 0.5.dp).toPx()
-        drawOutline(EdgePill(m.width.value, end, inset = stroke / 2).createOutline(size, layoutDirection, this),
-            if (need) c.warnSolid.copy(alpha = 0.5f) else c.glassEdge, style = Stroke(stroke))
+        val stroke = 1.dp.toPx()
+        drawOutline(
+            EdgePill(m.width.value, end, inset = stroke / 2).createOutline(size, layoutDirection, this),
+            if (need) CapsuleChrome.needs else CapsuleChrome.ring,
+            style = Stroke(stroke),
+        )
     }
 
 /** 宽 [width](0 或超出时按整块)、贴着一边([end] 时右边)的胶囊形;[inset] 往里收(画描边用)。 */
@@ -423,15 +419,15 @@ private fun TakeoverBar(view: CapsuleView.Shown, onStop: () -> Unit, onHandBack:
     ) {
         CapsuleLogo()
         Column(Modifier.weight(1f, fill = false).semantics(mergeDescendants = true) {}) {
-            Text(view.text, style = CapsuleText, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            view.detail?.let { Text(it, style = BarDetail, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Text(view.text, style = CapsuleText, color = CapsuleChrome.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            view.detail?.let { Text(it, style = BarDetail, color = CapsuleChrome.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         Box(
             Modifier.clip(MikaShapes.Pill).clickable(role = Role.Button, onClick = onStop)
                 .heightIn(min = 36.dp).padding(horizontal = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(CapsuleCopy.STOP, style = CapsuleText.copy(fontWeight = FontWeight.Normal), color = c.ink2, maxLines = 1)
+            Text(CapsuleCopy.STOP, style = CapsuleText.copy(fontWeight = FontWeight.Normal), color = CapsuleChrome.secondary, maxLines = 1)
         }
         MikaButton(stringResource(R.string.action_hand_back), onHandBack, size = ButtonSize.Small)
     }
@@ -440,15 +436,15 @@ private fun TakeoverBar(view: CapsuleView.Shown, onStop: () -> Unit, onHandBack:
 /** 胶囊上的 Windy 图标(圆形)。 */
 @Composable
 private fun CapsuleLogo() {
-    MikaLogo(LogoSize, corner = LogoSize / 2)
+    AirflowMark(LogoSize, tint = CapsuleChrome.mark)
 }
 
 /**
  * 浮在别的 App 上的玻璃底:浮层窗口里拿不到下面 App 的画面做模糊,用接近不透明的卡片底、细描边和悬浮阴影;
  * 需要你时叠一层淡橙、描边变橙。
  */
-internal fun Modifier.glass(c: MikaColors, shape: Shape, need: Boolean): Modifier =
-    shadow(8.dp, shape, clip = false, ambientColor = c.floatShadow.copy(alpha = 0.25f), spotColor = c.floatShadow.copy(alpha = 0.3f))
-        .clip(shape)
-        .background(c.surface.copy(alpha = 0.95f))
-        .then(if (need) Modifier.background(c.warnSoft).border(1.dp, c.warnSolid.copy(alpha = 0.5f), shape) else Modifier.border(0.5.dp, c.glassEdge, shape))
+internal fun Modifier.glass(c: MikaColors, shape: Shape, need: Boolean): Modifier {
+    c.hashCode()
+    val stroke = if (need) CapsuleChrome.needs else CapsuleChrome.ring
+    return this.clip(shape).background(CapsuleChrome.fill).border(1.dp, stroke, shape)
+}

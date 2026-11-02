@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_tagline">Ваш личный помощник в телефоне: делает дела за вас</string>
+    <string name="about_tagline">Ваш личный помощник в телефоне</string>
     <string name="about_check">Проверить обновления</string>
     <string name="about_check_sub">В этой сборке проверка обновлений выключена</string>
     <string name="about_check_sub_new">Доступна новая версия</string>
