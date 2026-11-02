@@ -224,6 +224,16 @@ class MonochromeSignalTest {
     }
 
     @Test
+    fun appVersionIsOneZeroEight() {
+        val gradle = File("build.gradle.kts").readText()
+        assert(gradle.contains("versionCode = 36"))
+        assert(gradle.contains("versionName = \"1.0.8\""))
+        val feed = File("../updates/latest.json").readText()
+        assert(feed.contains("\"version\": \"1.0.7\""))
+        assert(feed.contains("\"versionCode\": 35"))
+    }
+
+    @Test
     fun themeSourceKeepsNoMikaBlue() {
         val colors = File("src/main/java/com/windy/app/ui/theme/Colors.kt").readText()
         assertFalse(colors.contains("0A7CFF"))
