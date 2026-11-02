@@ -2,11 +2,9 @@ package com.windy.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -32,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -42,10 +39,12 @@ import com.windy.app.ui.components.MikaButton
 import com.windy.app.ui.components.PageScaffold
 import com.windy.app.ui.components.RowValue
 import com.windy.app.ui.components.ValueTone
+import com.windy.app.ui.theme.CapsuleChrome
 import com.windy.app.ui.theme.MikaIcons
 import com.windy.app.ui.theme.MikaShapes
 import com.windy.app.ui.theme.MikaTheme
 import com.windy.app.ui.theme.MikaType
+import com.windy.app.ui.theme.WINDY_WORDMARK
 
 /**
  * 关于 Windy:图标、名字、一句话介绍、版本号,以及隐私说明。
@@ -54,16 +53,14 @@ import com.windy.app.ui.theme.MikaType
  */
 @Composable
 fun AboutScreen(versionName: String, onBack: () -> Unit) {
-    val c = MikaTheme.colors
     PageScaffold(AboutCopy.TITLE, onBack) {
         Hero(versionName)
-        Row(
-            Modifier.fillMaxWidth().padding(top = 2.dp).background(c.okSoft, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Icon(MikaIcons.Shield, null, Modifier.padding(top = 1.dp).size(18.dp), tint = c.ok)
-            Text(AboutCopy.DATA_NOTE, style = MikaType.Caption, color = c.ink2)
-        }
+        Text(
+            AboutCopy.DATA_NOTE,
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            style = MikaType.Caption,
+            color = MikaTheme.colors.ink2,
+        )
     }
 }
 
@@ -96,16 +93,23 @@ fun AppUpdatePrompt(release: ReleaseInfo?, currentVersion: String, onOpenUrl: (S
 private fun Hero(versionName: String) {
     val c = MikaTheme.colors
     Column(
-        Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 18.dp),
+        Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        AirflowMark(72.dp)
-        Text("Windy", Modifier.padding(top = 12.dp), style = MikaType.Title, fontWeight = FontWeight.Bold, color = c.ink)
-        Text(AboutCopy.TAGLINE, Modifier.padding(top = 4.dp), style = MikaType.Caption, color = c.ink2, textAlign = TextAlign.Center)
+        Box(
+            Modifier.size(72.dp).clip(RoundedCornerShape(72.dp * 0.22f)).background(CapsuleChrome.fill),
+            contentAlignment = Alignment.Center,
+        ) {
+            AirflowMark(72.dp, tint = CapsuleChrome.mark)
+        }
+        Text(WINDY_WORDMARK, Modifier.padding(top = 16.dp), style = MikaType.Wordmark, color = c.ink)
+        Text(AboutCopy.TAGLINE, Modifier.padding(top = 8.dp), style = MikaType.Caption, color = c.ink2, textAlign = TextAlign.Center)
         Text(
             AboutCopy.version(versionName),
-            Modifier.padding(top = 10.dp).testTag("about-version"),
-            style = MikaType.Hint, color = c.ink3,
+            Modifier.padding(top = 8.dp).testTag("about-version"),
+            style = MikaType.Hint,
+            color = c.ink3,
+            textAlign = TextAlign.Center,
         )
     }
 }
