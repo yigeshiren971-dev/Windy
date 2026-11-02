@@ -102,6 +102,33 @@ class MonochromeSignalTest {
     }
 
     @Test
+    fun airflowVectorsUseTheLockedPathsAndDropTheLauncherBitmap() {
+        val upper = "M 6.5 9.2 C 9.2 6.6, 14.2 6.4, 17.8 8.6"
+        val lower = "M 4.2 14.6 C 8.4 11.2, 14.6 11.6, 19.6 15.4"
+        val airflow = File("src/main/res/drawable/ic_airflow.xml").readText()
+        val foreground = File("src/main/res/drawable/ic_launcher_foreground.xml").readText()
+        val legacy = File("src/main/res/drawable/ic_launcher_legacy.xml").readText()
+        val notification = File("src/main/res/drawable/ic_notification.xml").readText()
+        val launcher = File("src/main/res/mipmap-anydpi-v26/ic_launcher.xml").readText()
+        for (xml in listOf(airflow, foreground, legacy, notification)) {
+            assert(xml.contains(upper)) { xml }
+            assert(xml.contains(lower)) { xml }
+        }
+        assert(airflow.contains("android:strokeWidth=\"1.5\""))
+        assert(foreground.contains("#FFC5CAD1"))
+        assert(notification.contains("#FFFFFFFF"))
+        assertFalse(notification.contains("M5.07"))
+        assert(launcher.contains("@color/launcher_background"))
+        assert(launcher.contains("@drawable/ic_launcher_foreground"))
+        assertFalse(launcher.contains("windy_launcher_art"))
+        assertFalse(File("src/main/res/drawable-nodpi/windy_launcher_art.png").exists())
+        val textExt = setOf("kt", "xml", "kts")
+        val src = File("src/main").walkTopDown().filter { it.isFile && it.extension in textExt }
+        val hit = src.firstOrNull { it.readText().contains("windy_launcher_art") }
+        assertEquals(null, hit?.path)
+    }
+
+    @Test
     fun themeSourceKeepsNoMikaBlue() {
         val colors = File("src/main/java/com/windy/app/ui/theme/Colors.kt").readText()
         assertFalse(colors.contains("0A7CFF"))

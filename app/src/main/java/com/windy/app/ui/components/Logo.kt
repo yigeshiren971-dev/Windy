@@ -1,22 +1,27 @@
 package com.windy.app.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import com.windy.app.R
+import com.windy.app.ui.theme.MikaTheme
 
-/** Windy 的标志:圆角方块里的图标画。圆角默认按边长的 0.28(36dp 约 10,76dp 约 22)。 */
+/** Airflow mark. Tint defaults to the theme mark (silver on dark, ink-gray on light). */
 @Composable
-fun MikaLogo(size: Dp, modifier: Modifier = Modifier, corner: Dp = size * 0.28f) {
-    Image(
-        painterResource(R.drawable.windy_launcher_art), contentDescription = null,
-        modifier.size(size).clip(RoundedCornerShape(corner)),
-        contentScale = ContentScale.Crop,
-    )
+fun AirflowMark(size: Dp, modifier: Modifier = Modifier, tint: Color = MikaTheme.colors.mark) {
+    Icon(painterResource(R.drawable.ic_airflow), contentDescription = null, modifier.size(size), tint = tint)
+}
+
+/**
+ * Windy mark. [corner] remains so existing call sites compile.
+ * The stroke is not clipped; About and the launcher draw the rounded square themselves.
+ */
+@Composable
+fun MikaLogo(size: Dp, modifier: Modifier = Modifier, corner: Dp = size * 0.22f) {
+    corner.hashCode()
+    AirflowMark(size, modifier)
 }
