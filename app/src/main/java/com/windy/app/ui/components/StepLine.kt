@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.windy.app.ui.theme.MikaColors
 import com.windy.app.ui.theme.MikaTheme
 
-/** 竖线步骤上一个点的状态:完成是灰点,当前是带光圈的蓝点,暂停是橙点,出错是红点。 */
+/** 竖线步骤上一个点的状态:完成是灰点,当前是带光圈的点,暂停是需要你的点,出错是错误点。 */
 enum class StepState { Done, Current, Paused, Failed }
 
 private fun StepState.color(c: MikaColors) = when (this) {

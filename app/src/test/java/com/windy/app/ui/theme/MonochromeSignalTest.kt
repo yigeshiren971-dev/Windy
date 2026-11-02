@@ -129,6 +129,24 @@ class MonochromeSignalTest {
     }
 
     @Test
+    fun sharedChromeSourceDropsGlassShadowAndBlueCopy() {
+        val controls = File("src/main/java/com/windy/app/ui/components/Controls.kt").readText()
+        val surfaces = File("src/main/java/com/windy/app/ui/components/Surfaces.kt").readText()
+        val rows = File("src/main/java/com/windy/app/ui/components/Rows.kt").readText()
+        assert(controls.contains("val thumbColor = if (checked) c.bg else c.ink2"))
+        assertFalse(controls.contains("drawCircle(ring"))
+        assertFalse(controls.contains("FontWeight.SemiBold"))
+        assert(controls.contains("RoundedCornerShape(12.dp)"))
+        assertFalse(surfaces.contains("shadow("))
+        assertFalse(surfaces.contains("BlurEffect"))
+        assert(surfaces.contains(".border(1.dp, colors.hair, shape)"))
+        assert(rows.contains("private val TextStartWithIcon = 52.dp"))
+        assert(rows.contains("strokeWidth = 1.dp.toPx()"))
+        assert(rows.contains(".height(1.dp)"))
+        assertFalse(rows.contains("MikaSize.Tile"))
+    }
+
+    @Test
     fun themeSourceKeepsNoMikaBlue() {
         val colors = File("src/main/java/com/windy/app/ui/theme/Colors.kt").readText()
         assertFalse(colors.contains("0A7CFF"))

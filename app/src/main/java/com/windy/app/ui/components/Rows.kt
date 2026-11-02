@@ -72,25 +72,29 @@ enum class TileTone {
     }
 }
 
-/** 行左边的图标块:30dp、圆角 9,里面图形 18dp。 */
+/** 行左边的线图标,没有色块。状态行才用状态色。 */
 @Composable
 fun IconTile(icon: ImageVector, tone: TileTone = TileTone.Neutral) {
-    val (bg, fg) = tone.colors(MikaTheme.colors)
-    Box(Modifier.size(MikaSize.Tile).background(bg, MikaShapes.Tile), contentAlignment = Alignment.Center) {
-        Icon(icon, null, Modifier.size(MikaSize.TileIcon), tint = fg)
+    val c = MikaTheme.colors
+    val fg = when (tone) {
+        TileTone.Neutral, TileTone.Accent -> c.ink
+        TileTone.Ok -> c.ok
+        TileTone.Warn -> c.warn
+        TileTone.Bad -> c.bad
     }
+    Icon(icon, null, Modifier.size(MikaSize.Icon), tint = fg)
 }
 
 /** 行与行之间的分隔线,从 [start] 画到右边;分组首行([first])不画。 */
 private fun Modifier.topHairline(first: Boolean, start: Dp, color: Color): Modifier =
     if (first) this
     else drawBehind {
-        val y = 0.25.dp.toPx()
-        drawLine(color, Offset(start.toPx(), y), Offset(size.width, y), strokeWidth = 0.5.dp.toPx())
+        val y = 0.5.dp.toPx()
+        drawLine(color, Offset(start.toPx(), y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
     }
 
-/** 有图标块时文字从这里开始:左边距 16 + 图标块 30 + 间距 14。 */
-private val TextStartWithIcon = 60.dp
+/** 有图标时文字从这里开始:左边距 16 + 图标 22 + 间距 14。 */
+private val TextStartWithIcon = 52.dp
 private val TextStartPlain = 16.dp
 
 /**
@@ -244,5 +248,5 @@ fun InputRow(
 /** 卡片里自己排版的块之间的分隔线,从 [start] 画到右边。 */
 @Composable
 fun Hairline(start: Dp = TextStartWithIcon) {
-    Box(Modifier.fillMaxWidth().padding(start = start).height(0.5.dp).background(MikaTheme.colors.hair))
+    Box(Modifier.fillMaxWidth().padding(start = start).height(1.dp).background(MikaTheme.colors.hair))
 }
